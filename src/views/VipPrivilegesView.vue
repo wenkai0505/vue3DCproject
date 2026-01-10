@@ -15,7 +15,7 @@
     <!-- 當前VIP等級狀態 -->
     <div class="relative overflow-hidden px-2 pt-4 pb-8">
       <!-- 升級VIP按鈕 -->
-      <button
+      <!-- <button
         @click="handleVipUpgrade"
         :disabled="isUpgrading || !canUpgrade"
         class="vip-upgrade-btn bg-gradient-to-r from-[#DBB275] to-[#F9B156] text-[#071025] px-4 py-2 rounded-lg text-[14px] font-medium transition-all duration-200 hover:from-[#F9B156] hover:to-[#DBB275] disabled:opacity-50 disabled:cursor-not-allowed float-right"
@@ -39,7 +39,7 @@
           升級中...
         </span>
         <span v-else>升級 VIP</span>
-      </button>
+      </button> -->
       <div class="flex items-start md:gap-8 gap-2">
         <!-- VIP等級圖標 -->
         <div class="vip-level-icon relative flex-shrink-0">
@@ -526,37 +526,37 @@ const loadVipConfig = async () => {
 }
 
 // 處理VIP升級
-const handleVipUpgrade = async () => {
-  if (isUpgrading.value || !canUpgrade.value) return
+// const handleVipUpgrade = async () => {
+//   if (isUpgrading.value || !canUpgrade.value) return
 
-  try {
-    isUpgrading.value = true
+//   try {
+//     isUpgrading.value = true
 
-    const response = await userVipUpdate()
+//     const response = await userVipUpdate()
 
-    if (response.status === 0 && response.data) {
-      const { old_vip_level, vip_level_name, upgrade_bonus } = response.data
+//     if (response.status === 0 && response.data) {
+//       const { old_vip_level, vip_level_name, upgrade_bonus } = response.data
 
-      // 顯示升級成功訊息
-      push.success(
-        `恭喜！您已成功從 VIP${old_vip_level} 升級到 ${vip_level_name}，獲得升級禮金 $${formatAmount(upgrade_bonus)}`,
-      )
+//       // 顯示升級成功訊息
+//       push.success(
+//         `恭喜！您已成功從 VIP${old_vip_level} 升級到 ${vip_level_name}，獲得升級禮金 $${formatAmount(upgrade_bonus)}`,
+//       )
 
-      // 重新載入用戶資料以更新VIP等級和相關資訊
-      await loadUserData()
+//       // 重新載入用戶資料以更新VIP等級和相關資訊
+//       await loadUserData()
 
-      // 更新當前等級索引
-      currentLevelIndex.value = userData.value.vip_level - 1
-    } else {
-      push.error(response.desc || '升級失敗，請稍後再試')
-    }
-  } catch (error) {
-    console.error('VIP升級失敗:', error)
-    push.error('升級失敗，請稍後再試')
-  } finally {
-    isUpgrading.value = false
-  }
-}
+//       // 更新當前等級索引
+//       currentLevelIndex.value = userData.value.vip_level - 1
+//     } else {
+//       push.error(response.desc || '升級失敗，請稍後再試')
+//     }
+//   } catch (error) {
+//     console.error('VIP升級失敗:', error)
+//     push.error('升級失敗，請稍後再試')
+//   } finally {
+//     isUpgrading.value = false
+//   }
+// }
 
 // 頁面載入時獲取數據
 onMounted(async () => {

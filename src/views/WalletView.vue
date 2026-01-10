@@ -405,8 +405,6 @@ const updateUserInfo = async () => {
 // 獲取三方平台餘額 - 逐個請求避免同時請求過多
 const fetchPlatformBalances = async () => {
   try {
-    // 並行處理所有平台的餘額查詢，每個平台讀取到就立即更新
-    // const promises = thirdPartyWalletStore.platforms.map(async (platform) => {
     // 逐個處理每個平台的餘額查詢，避免同時請求過多
     for (const platform of thirdPartyWalletStore.platforms) {
       try {
@@ -425,9 +423,9 @@ const fetchPlatformBalances = async () => {
         // 設置為錯誤狀態
         thirdPartyWalletStore.updatePlatformBalance(platform.company, -1)
       }
-    // })
-    // 等待所有請求完成
-    // await Promise.all(promises)
+
+      // 可選：每個請求間添加小延遲，避免請求過於頻繁
+      // await new Promise(resolve => setTimeout(resolve, 100))
     }
   } catch (error) {
     console.error('獲取平台餘額失敗:', error)

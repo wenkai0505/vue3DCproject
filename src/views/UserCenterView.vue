@@ -141,8 +141,8 @@ import entryVip from '@/assets/images/entry_vip.png'
 import entryVipActive from '@/assets/images/entry_vip_active.png'
 import entryTask from '@/assets/images/entry_task.png'
 import entryTaskActive from '@/assets/images/entry_task_active.png'
-// import entryShop from '@/assets/images/entry_shop.png'
-// import entryShopActive from '@/assets/images/entry_shop_active.png'
+import entryShop from '@/assets/images/entry_shop.png'
+import entryShopActive from '@/assets/images/entry_shop_active.png'
 
 const router = useRouter()
 const route = useRoute()
@@ -201,13 +201,13 @@ const menuItems = [
     icon: entryTask,
     activeIcon: entryTaskActive,
   },
-  // {
-  //   name: 'mall',
-  //   label: '超級商城',
-  //   route: '/user-center/mall',
-  //   icon: entryShop,
-  //   activeIcon: entryShopActive,
-  // },
+  {
+    name: 'mall',
+    label: '優惠活動',
+    route: '/user-center/coupons',
+    icon: entryShop,
+    activeIcon: entryShopActive,
+  },
 ]
 
 const updateUserInfo = async () => {

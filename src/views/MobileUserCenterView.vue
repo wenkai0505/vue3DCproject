@@ -147,8 +147,8 @@ import entryWallet from '@/assets/images/entry_wallet.png'
 import entryGame from '@/assets/images/entry_game.png'
 import entryVip from '@/assets/images/entry_vip.png'
 import entryTask from '@/assets/images/entry_task.png'
-import entryTaskActive from '@/assets/images/entry_task_active.png'
-// import entryShop from '@/assets/images/entry_shop.png'
+// import entryTaskActive from '@/assets/images/entry_task_active.png'
+import entryShop from '@/assets/images/entry_shop.png'
 // import entryShopActive from '@/assets/images/entry_shop_active.png'
 
 const router = useRouter()
@@ -197,6 +197,12 @@ const menuItems = [
     label: '任務中心',
     route: '/user-center/tasks',
     icon: entryTask,
+  },
+  {
+    name: 'coupons',
+    label: '優惠活動',
+    route: '/user-center/coupons',
+    icon: entryShop,
   },
 ]
 

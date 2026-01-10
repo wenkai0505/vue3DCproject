@@ -1,0 +1,1 @@
+const s="/assets/page_deposit_withdraw_bg-DAP41kL_.png",t="/assets/yapay-icon-DqtzYSWv.png",a="/assets/tf21pay-icon-tXB4Na2h.png",p="/assets/usdt-icon-MVpBw9BX.png";export{s as _,t as a,a as b,p as c};
