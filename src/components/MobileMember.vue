@@ -323,8 +323,6 @@ onMounted(async () => {
 .member-info {
   display: flex;
   gap: 0.5rem;
-  width: 52%;
-  justify-content: space-between;
 }
 
 .member-name {
@@ -355,7 +353,6 @@ onMounted(async () => {
   color: #000;
   font-size: 14px;
   font-weight: 500;
-  white-space: nowrap;
 }
 
 .vip-info {
@@ -368,8 +365,6 @@ onMounted(async () => {
 .vip-badge {
   width: 60px;
   object-fit: contain;
-  margin-left: -2rem;
-  margin-right: 2rem;
 }
 
 .vip-name {
@@ -428,7 +423,6 @@ onMounted(async () => {
 
   .member-content {
     padding: 1rem 0.75rem;
-    padding-left: 1.5rem;
   }
 
   .member-name {

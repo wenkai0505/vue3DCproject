@@ -90,12 +90,6 @@ const router = createRouter({
           component: () => import('../views/VipPrivilegesView.vue'),
           meta: { requiresAuth: true },
         },
-        {
-          path: 'coupons',
-          name: 'user-center-coupons',
-          component: () => import('../views/CouponsView.vue'),
-          meta: { requiresAuth: true },
-        },
       ],
     },
     // {

@@ -118,8 +118,8 @@ const navItems = [
   {
     name: '優惠',
     icon: new URL('@/assets/images/nav_icon_coupon.png', import.meta.url).href,
-    path: '/user-center/coupons', // 暫時沒有路徑
-    requiresAuth: true,
+    path: null, // 暫時沒有路徑
+    requiresAuth: false,
   },
   {
     name: '轉點',
