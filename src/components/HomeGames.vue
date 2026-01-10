@@ -1,0 +1,1246 @@
+<template>
+  <div class="p-3 md:p-5 px-4 relative">
+    <div
+      class="md:w-[1280px] w-full md:h-[70px] h-auto rounded-[88px] md:rounded-[88px] mx-auto category-container relative"
+    >
+      <div
+        ref="categoryScrollContainer"
+        class="w-full rounded-[88px] md:rounded-[88px] flex items-center justify-around md:justify-around justify-start px-0 pr-8 md:px-10 px-2 py-0 flex-wrap md:flex-wrap h-full md:h-full overflow-x-auto md:overflow-x-visible gap-1 md:gap-0 scroll-smooth scrollbar-hide pt-1 md:pt-0"
+      >
+        <div
+          v-for="category in categories"
+          :key="category.id"
+          :class="[
+            'category-item flex items-center justify-center cursor-pointer transition-all duration-300 rounded-[36px] md:rounded-[36px] min-w-[40px] md:min-w-[40px] md:gap-2 gap-1 md:w-[150px] w-[90px] md:h-[63px] h-[36px] relative flex-shrink-0 mt-0 md:mt-1',
+            {
+              active: activeCategory === category.id,
+              '': activeCategory !== category.id,
+            },
+          ]"
+          @click="setActiveCategory(category.id)"
+        >
+          <div
+            v-if="activeCategory === category.id"
+            class="w-full h-full flex items-center justify-center gap-2"
+          >
+            <img
+              :src="category.activeIcon"
+              :alt="category.name"
+              class="w-5 h-5 md:w-5 md:h-5 object-contain"
+            />
+            <span
+              class="text-md md:text-md text-sm font-semibold bg-gradient-to-b from-[#F9B055] to-[#FCE6B8] bg-clip-text text-transparent whitespace-nowrap"
+              >{{ category.name }}</span
+            >
+          </div>
+          <div v-else class="w-full h-full flex items-center justify-center gap-2">
+            <img
+              :src="category.icon"
+              :alt="category.name"
+              class="w-5 h-5 md:w-5 md:h-5 object-contain"
+            />
+            <span
+              class="text-md md:text-md text-sm text-[#93571F] font-normal whitespace-nowrap mt-1 md:mt-0"
+              >{{ category.name }}</span
+            >
+          </div>
+        </div>
+      </div>
+      <!-- 手機版滾動箭頭 - Category -->
+      <button
+        v-if="showCategoryScrollArrow"
+        class="absolute right-2 top-1/2 transform -translate-y-1/2 w-8 h-8 bg-transparent hover:bg-gray-100/20 flex items-center justify-center transition-all duration-300 md:hidden z-10"
+        @click="scrollCategory"
+      >
+        <svg class="w-5 h-5 text-gray-600" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M6.41 7.41L7.83 6l6 6-6 6-1.42-1.41L11.17 12z" />
+          <path d="M11.41 7.41L12.83 6l6 6-6 6-1.42-1.41L16.17 12z" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Game Filter Section - 只在非真人和體育時顯示 -->
+    <div
+      v-if="activeCategory !== 'live' && activeCategory !== 'sports'"
+      class="w-full md:h-[64px] h-[40px] md:mt-5 mt-3 relative game-filter-container max-w-[1280px] mx-auto"
+    >
+      <div
+        ref="filterScrollContainer"
+        class="w-full h-full flex items-center justify-start md:justify-center md:gap-4 gap-2 md:px-4 px-2 overflow-x-auto scroll-smooth"
+      >
+        <div
+          v-for="filter in gameFilters"
+          :key="filter.id"
+          :class="[
+            'flex-shrink-0 cursor-pointer transition-all duration-300 flex items-center justify-center md:w-[80px] min-w-[60px] px-1 md:h-[40px] h-[32px] rounded-[28px] md:rounded-[28px] filter-btn',
+            {
+              'filter-btn-active': activeGameFilter === filter.id,
+              '': activeGameFilter !== filter.id,
+            },
+          ]"
+          @click="setActiveGameFilter(filter.id)"
+        >
+          <div
+            v-if="activeGameFilter === filter.id"
+            class="w-full h-full flex items-center justify-center"
+          >
+            <span class="text-black font-semibold text-md md:text-md text-xs whitespace-nowrap">{{
+              filter.name
+            }}</span>
+          </div>
+          <span
+            v-else
+            class="text-[#8D6423] font-semibold text-md md:text-md text-xs whitespace-nowrap"
+            >{{ filter.name }}</span
+          >
+        </div>
+      </div>
+      <!-- 手機版滾動箭頭 - Game Filter -->
+      <button
+        v-if="showFilterScrollArrow"
+        class="absolute right-2 top-1/2 transform -translate-y-1/2 w-8 h-8 bg-transparent hover:bg-gray-100/20 flex items-center justify-center transition-all duration-300 md:hidden z-10"
+        @click="scrollFilter"
+      >
+        <svg class="w-5 h-5 text-gray-600" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M6.41 7.41L7.83 6l6 6-6 6-1.42-1.41L11.17 12z" />
+          <path d="M11.41 7.41L12.83 6l6 6-6 6-1.42-1.41L16.17 12z" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Game Cards Section -->
+    <div
+      v-if="activeCategory !== 'live' && activeCategory !== 'sports'"
+      class="mt-8 md:mt-8 max-w-[1280px] mx-auto px-0 md:px-0"
+    >
+      <div
+        class="grid grid-cols-2 gap-2 md:gap-8 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6"
+      >
+        <div
+          v-for="game in filteredGames"
+          :key="game.id"
+          class="relative w-full md:w-[200px] h-[44.5vw] md:h-[200px] p-[6px] md:p-[10px] cursor-pointer transition-all duration-300 game-card rounded-[30px]"
+          :class="{ 'pointer-events-none opacity-70': gameLoading === game.id }"
+          @click="enterGame(game)"
+        >
+          <!-- Inner container with white background -->
+          <div
+            class="w-full h-full bg-white rounded-[15px] md:rounded-[15px] rounded-[8px] relative"
+          >
+            <!-- Game image -->
+            <img
+              :src="
+                game.game_code === 'kpoker'
+                  ? '/images/games/lobby/kpoker.jpeg'
+                  : game.id === 'entrance'
+                    ? `/images/fav_imgs/${activeGameFilter}.png`
+                    : `/images/games/${game.game_code}/cn/${game.id}.png`
+              "
+              :alt="game.name"
+              class="w-full h-full object-cover rounded-[10px] md:rounded-[10px] scale-[1.01]"
+            />
+            <!-- <div>{{ game.name }}</div> -->
+
+            <!-- Loading overlay -->
+            <div
+              v-if="gameLoading === game.id"
+              class="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center rounded-[10px] md:rounded-[10px] z-20"
+            >
+              <div class="flex flex-col items-center space-y-2">
+                <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-[#F9B055]"></div>
+                <span class="text-white text-xs font-medium">載入中...</span>
+              </div>
+            </div>
+
+            <!-- Hot/New icon overlay -->
+            <div class="absolute -top-2 md:-top-3 -left-1 md:-left-2 z-10">
+              <!-- <img v-if="game.isHot" :src="hotIcon" alt="Hot" class="w-6 h-5 md:w-9 md:h-8" /> -->
+              <img v-if="game.isNew" :src="newIcon" alt="New" class="w-6 h-5 md:w-9 md:h-8" />
+              <img
+                v-else-if="game.isSuggest"
+                :src="suggestIcon"
+                alt="Suggest"
+                class="w-6 h-5 md:w-9 md:h-8"
+              />
+            </div>
+
+            <!-- 最愛按鈕 -->
+            <div class="absolute -top-2 md:-top-3 -right-1 md:-right-2 z-10">
+              <button
+                :class="[
+                  'w-6 h-6 md:w-8 md:h-8 flex items-center justify-center rounded-full transition-all duration-300 hover:scale-110',
+                  favoriteLoading === `${game.game_code}_${game.GameID || 'lobby'}`
+                    ? 'opacity-50 cursor-not-allowed'
+                    : 'cursor-pointer',
+                ]"
+                :disabled="favoriteLoading === `${game.game_code}_${game.GameID || 'lobby'}`"
+                @click="toggleFavorite(game, $event)"
+              >
+                <img
+                  :src="
+                    (game.is_favorite !== undefined ? game.is_favorite : game.isFavorite)
+                      ? likedBtn
+                      : likeBtn
+                  "
+                  :alt="
+                    (game.is_favorite !== undefined ? game.is_favorite : game.isFavorite)
+                      ? '已加入最愛'
+                      : '加入最愛'
+                  "
+                  class="w-full h-full object-contain"
+                />
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 真人遊戲區塊 - 顯示在原本 filteredGames 的位置 -->
+    <div v-if="activeCategory === 'live'" class="mt-8 md:mt-8 max-w-[1280px] mx-auto md:px-0">
+      <div
+        class="relative overflow-hidden game-cards-container rounded-[28px] ml-[-16px] w-[calc(100%+32px)] md:ml-auto md:w-full"
+      >
+        <!-- 頂部裝飾線 -->
+        <div class="w-full h-1 bg-[#F9B055] mt-1"></div>
+
+        <div class="py-8 md:py-8 py-4 px-6 md:px-6 px-3">
+          <h2 class="md:text-2xl text-xl font-bold text-gray-800 mb-6 md:mb-6 text-center">
+            真人遊戲
+          </h2>
+          <div
+            class="grid grid-cols-3 gap-2 md:gap-8 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
+          >
+            <div
+              v-for="(game, index) in liveGames"
+              :key="index"
+              class="relative w-full md:w-[200px] h-[28.5vw] md:h-[200px] cursor-pointer transition-all duration-300"
+              :class="{ 'pointer-events-none opacity-70': gameLoading === game.id }"
+              @click="enterDropdownGame(game)"
+            >
+              <!-- Inner container with white background -->
+              <div
+                class="w-full h-full bg-white rounded-[15px] md:rounded-[15px] rounded-[8px] relative"
+              >
+                <!-- Game image -->
+                <img
+                  :src="game.backgroundImage"
+                  :alt="game.name"
+                  class="w-full h-full object-cover rounded-[10px] md:rounded-[10px] rounded-[6px]"
+                />
+
+                <!-- Loading overlay -->
+                <div
+                  v-if="gameLoading === game.id"
+                  class="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center rounded-[10px] md:rounded-[10px] rounded-[6px] z-20"
+                >
+                  <div class="flex flex-col items-center space-y-2">
+                    <div
+                      class="animate-spin rounded-full h-8 w-8 border-b-2 border-[#F9B055]"
+                    ></div>
+                    <span class="text-white text-xs font-medium">載入中...</span>
+                  </div>
+                </div>
+
+                <!-- 最愛按鈕 -->
+                <div class="absolute -top-2 md:-top-3 -right-1 md:-right-2 z-10">
+                  <button
+                    :class="[
+                      'w-6 h-6 md:w-8 md:h-8 flex items-center justify-center rounded-full transition-all duration-300 hover:scale-110',
+                      favoriteLoading === `${game.gameCode}_lobby`
+                        ? 'opacity-50 cursor-not-allowed'
+                        : 'cursor-pointer',
+                    ]"
+                    :disabled="favoriteLoading === `${game.gameCode}_lobby`"
+                    @click="toggleFavoriteDropdown(game, $event)"
+                  >
+                    <img
+                      :src="
+                        (game.is_favorite !== undefined ? game.is_favorite : game.isFavorite)
+                          ? likedBtn
+                          : likeBtn
+                      "
+                      :alt="
+                        (game.is_favorite !== undefined ? game.is_favorite : game.isFavorite)
+                          ? '已加入最愛'
+                          : '加入最愛'
+                      "
+                      class="w-full h-full object-contain"
+                    />
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 體育遊戲區塊 - 顯示在原本 filteredGames 的位置 -->
+    <div v-if="activeCategory === 'sports'" class="mt-8 md:mt-8 max-w-[1280px] mx-auto md:px-0">
+      <div
+        class="relative overflow-hidden game-cards-container rounded-[28px] ml-[-16px] w-[calc(100%+32px)] md:ml-auto md:w-full"
+      >
+        <!-- 頂部裝飾線 -->
+        <div class="w-full h-1 bg-[#F9B055] mt-1"></div>
+
+        <div class="py-8 md:py-8 py-4 px-6 md:px-6 px-3">
+          <h2
+            class="text-2xl md:text-2xl text-xl font-bold text-gray-800 mb-6 md:mb-6 mb-4 text-center"
+          >
+            體育遊戲
+          </h2>
+          <div
+            class="grid grid-cols-3 gap-2 md:gap-8 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
+          >
+            <div
+              v-for="(game, index) in sportsGames"
+              :key="index"
+              class="relative w-full md:w-[200px] h-[28.5vw] md:h-[200px] bg-white cursor-pointer transition-all duration-300"
+              :class="{ 'pointer-events-none opacity-70': gameLoading === game.id }"
+              @click="enterDropdownGame(game)"
+            >
+              <!-- Inner container with white background -->
+              <div
+                class="w-full h-full bg-white rounded-[15px] md:rounded-[15px] rounded-[8px] relative"
+              >
+                <!-- Game image -->
+                <img
+                  :src="game.backgroundImage"
+                  :alt="game.name"
+                  class="w-full h-full object-cover rounded-[10px] md:rounded-[10px] rounded-[6px]"
+                />
+
+                <!-- Loading overlay -->
+                <div
+                  v-if="gameLoading === game.id"
+                  class="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center rounded-[10px] md:rounded-[10px] rounded-[6px] z-20"
+                >
+                  <div class="flex flex-col items-center space-y-2">
+                    <div
+                      class="animate-spin rounded-full h-8 w-8 border-b-2 border-[#F9B055]"
+                    ></div>
+                    <span class="text-white text-xs font-medium">載入中...</span>
+                  </div>
+                </div>
+
+                <!-- 最愛按鈕 -->
+                <div class="absolute -top-2 md:-top-3 -right-1 md:-right-2 z-10">
+                  <button
+                    :class="[
+                      'w-6 h-6 md:w-8 md:h-8 flex items-center justify-center rounded-full transition-all duration-300 hover:scale-110',
+                      favoriteLoading === `${game.gameCode}_lobby`
+                        ? 'opacity-50 cursor-not-allowed'
+                        : 'cursor-pointer',
+                    ]"
+                    :disabled="favoriteLoading === `${game.gameCode}_lobby`"
+                    @click="toggleFavoriteDropdown(game, $event)"
+                  >
+                    <img
+                      :src="
+                        (game.is_favorite !== undefined ? game.is_favorite : game.isFavorite)
+                          ? likedBtn
+                          : likeBtn
+                      "
+                      :alt="
+                        (game.is_favorite !== undefined ? game.is_favorite : game.isFavorite)
+                          ? '已加入最愛'
+                          : '加入最愛'
+                      "
+                      class="w-full h-full object-contain"
+                    />
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
+import {
+  getThirdPartyGames,
+  userLoginThirdGame,
+  userFavoriteThirdGameManage,
+  type GameMenu,
+  type GameProvider,
+  type GameItem,
+} from '@/lib/frontend_api'
+import categoryHot from '@/assets/images/category_hot.png'
+import category7 from '@/assets/images/category_7.png'
+import categorySport from '@/assets/images/category_sport.png'
+import categoryReal from '@/assets/images/category_real.png'
+import categoryTicket from '@/assets/images/category_ticket.png'
+import categoryPoke from '@/assets/images/category_poke.png'
+import categoryFish from '@/assets/images/category_fish.png'
+import categoryHotActive from '@/assets/images/category_hot_active.png'
+import category7Active from '@/assets/images/category_7_active.png'
+import categorySportActive from '@/assets/images/category_sport_active.png'
+import categoryRealActive from '@/assets/images/category_real_active.png'
+import categoryTicketActive from '@/assets/images/category_ticket_active.png'
+import categoryPokeActive from '@/assets/images/category_poke_active.png'
+import categoryFishActive from '@/assets/images/category_fish_active.png'
+import categoryFav from '@/assets/images/category_fav.png'
+import categoryFavActive from '@/assets/images/category_fav_active.png'
+// import game1 from '@/assets/images/game-1.png'
+// import game2 from '@/assets/images/game-2.png'
+// import game3 from '@/assets/images/game-3.png'
+// import game4 from '@/assets/images/game-4.png'
+// import game5 from '@/assets/images/game-5.png'
+// import game6 from '@/assets/images/game-6.png'
+// import game7 from '@/assets/images/game-7.png'
+// import game8 from '@/assets/images/game-8.png'
+// import game9 from '@/assets/images/game-9.png'
+// import game10 from '@/assets/images/game-10.png'
+// import game11 from '@/assets/images/game-11.png'
+// import game12 from '@/assets/images/game-12.png'
+
+// import hotIcon from '@/assets/images/hot_icon.png'
+import newIcon from '@/assets/images/new_icon.png'
+import suggestIcon from '@/assets/images/suggest_icon.png'
+import likeBtn from '@/assets/images/like-btn.png'
+import likedBtn from '@/assets/images/liked-btn.png'
+
+import { push } from 'notivue'
+
+interface Category {
+  id: string
+  name: string
+  icon: string
+  activeIcon: string
+  apiKey?: 'S' | 'C' | 'B' | 'L' | 'P' | 'F' | 'FAV' | 'H' // 對應到新的資料結構
+}
+
+interface GameFilter {
+  id: string
+  name: string
+}
+
+interface Game {
+  id: string
+  name: string
+  image: string
+  isHot?: boolean
+  isNew?: boolean
+  isSuggest?: boolean
+  is_favorite?: boolean // 新增：從 API 來的 is_favorite 欄位
+  game_code?: string
+  GameID?: string
+  Company?: string
+  isLobby?: boolean // 標記是否為遊戲大廳
+  isFavorite?: boolean // 標記是否為最愛遊戲（用於本地狀態管理）
+}
+
+interface DropdownGame {
+  id: string
+  name: string
+  backgroundImage: string
+  logo: string
+  gameCode?: string
+  url?: string
+  is_favorite?: boolean // 新增：從 API 來的 is_favorite 欄位
+  isFavorite?: boolean // 標記是否為最愛遊戲（用於本地狀態管理）
+}
+
+const activeCategory = ref('fav')
+const activeGameFilter = ref('')
+const gameMenuData = ref<GameMenu | null>(null)
+const loading = ref(false)
+
+// 滾動相關
+const categoryScrollContainer = ref<HTMLElement | null>(null)
+const filterScrollContainer = ref<HTMLElement | null>(null)
+const showCategoryScrollArrow = ref(false)
+const showFilterScrollArrow = ref(false)
+
+// 遊戲圖片映射
+// const gameImageMap: Record<string, string> = {
+//   'game-1': game1,
+//   'game-2': game2,
+//   'game-3': game3,
+//   'game-4': game4,
+//   'game-5': game5,
+//   'game-6': game6,
+//   'game-7': game7,
+//   'game-8': game8,
+//   'game-9': game9,
+//   'game-10': game10,
+//   'game-11': game11,
+//   'game-12': game12,
+// }
+
+// const gameImages = Object.values(gameImageMap)
+
+const categories: Category[] = [
+  { id: 'fav', name: '最愛', icon: categoryFav, activeIcon: categoryFavActive, apiKey: 'FAV' },
+  { id: 'hot', name: '熱門', icon: categoryHot, activeIcon: categoryHotActive, apiKey: 'H' },
+  { id: 'electronic', name: '電子', icon: category7, activeIcon: category7Active, apiKey: 'S' },
+  { id: 'live', name: '真人', icon: categoryReal, activeIcon: categoryRealActive, apiKey: 'C' },
+  { id: 'sports', name: '體育', icon: categorySport, activeIcon: categorySportActive, apiKey: 'B' },
+  {
+    id: 'lottery',
+    name: '彩票',
+    icon: categoryTicket,
+    activeIcon: categoryTicketActive,
+    apiKey: 'L',
+  },
+  { id: 'poker', name: '棋牌', icon: categoryPoke, activeIcon: categoryPokeActive, apiKey: 'P' },
+  { id: 'fishing', name: '捕魚', icon: categoryFish, activeIcon: categoryFishActive, apiKey: 'F' },
+]
+
+// 計算動態遊戲篩選器
+const gameFilters = computed(() => {
+  const filters: GameFilter[] = []
+
+  if (!gameMenuData.value) return filters
+
+  const providers = new Set<string>()
+
+  if (activeCategory.value === 'all') {
+    // 如果是全部分類，顯示所有遊戲提供商
+    Object.values(gameMenuData.value).forEach((categoryProviders) => {
+      Object.values(categoryProviders).forEach((provider: GameProvider) => {
+        providers.add(provider.game_code)
+      })
+    })
+  } else {
+    // 根據特定分類顯示對應的遊戲提供商
+    const selectedCategory = categories.find((cat) => cat.id === activeCategory.value)
+    if (selectedCategory?.apiKey && gameMenuData.value[selectedCategory.apiKey]) {
+      const categoryData = gameMenuData.value[selectedCategory.apiKey]
+      if (categoryData) {
+        Object.values(categoryData).forEach((provider) => {
+          providers.add(provider.game_code)
+        })
+      }
+    }
+  }
+
+  // 將提供商轉換為篩選器
+  providers.forEach((providerCode) => {
+    const provider = Object.values(gameMenuData.value!)
+      .flatMap((categoryProviders) => Object.values(categoryProviders))
+      .find((p: GameProvider) => p.game_code === providerCode)
+
+    if (provider) {
+      filters.push({
+        id: provider.game_code,
+        name: provider.name,
+      })
+    }
+  })
+
+  return filters
+})
+
+// const getGameImage = (gameId: string): string => {
+//   // 如果 gameImageMap 中有對應圖片，使用它；否則隨機選擇一張
+//   return gameImageMap[gameId] || gameImages[Math.floor(Math.random() * gameImages.length)]
+// }
+
+// 遊戲狀態緩存，確保重新獲取數據後狀態保持一致
+const gameStatusCache = ref<Map<string, { isHot?: boolean; isNew?: boolean; isSuggest?: boolean }>>(
+  new Map(),
+)
+
+// 獲取或生成遊戲狀態標籤
+const getGameStatus = (gameKey: string) => {
+  if (!gameStatusCache.value.has(gameKey)) {
+    const statuses = [
+      { isHot: true },
+      { isNew: true },
+      { isSuggest: true },
+      {}, // 沒有特殊狀態
+    ]
+    const randomStatus = statuses[Math.floor(Math.random() * statuses.length)]
+    gameStatusCache.value.set(gameKey, randomStatus)
+  }
+  return gameStatusCache.value.get(gameKey) || {}
+}
+
+// 將 API 遊戲資料轉換為顯示格式
+const convertApiGameToDisplayGame = (apiGame: GameItem, gameCode: string): Game => {
+  const gameKey = `${gameCode}_${apiGame.GameID}`
+  return {
+    id: apiGame.GameID,
+    name: apiGame.CName,
+    image: '',
+    game_code: gameCode,
+    GameID: apiGame.GameID,
+    Company: apiGame.Company,
+    isLobby: false,
+    is_favorite: apiGame.is_favorite, // 使用 API 提供的 is_favorite 欄位
+    isFavorite: apiGame.is_favorite || favoriteGames.value.has(gameKey), // 優先使用 API 資料，備用本地狀態
+    ...getGameStatus(gameKey),
+  }
+}
+
+// 計算過濾後的遊戲列表
+const filteredGames = computed(() => {
+  if (!gameMenuData.value) return []
+
+  let games: Game[] = []
+
+  if (activeCategory.value === 'all') {
+    // 顯示所有遊戲
+    Object.values(gameMenuData.value).forEach((categoryProviders) => {
+      Object.values(categoryProviders).forEach((provider: GameProvider) => {
+        // 現在所有分類都顯示 games，不再檢查 games.length
+        games.push(
+          ...provider.games.map((game) => convertApiGameToDisplayGame(game, provider.game_code)),
+        )
+      })
+    })
+  } else {
+    // 根據分類顯示遊戲
+    const selectedCategory = categories.find((cat) => cat.id === activeCategory.value)
+    if (selectedCategory?.apiKey && gameMenuData.value[selectedCategory.apiKey]) {
+      const categoryData = gameMenuData.value[selectedCategory.apiKey]
+      if (categoryData) {
+        Object.values(categoryData).forEach((provider) => {
+          // 現在所有分類都顯示 games，不再檢查 games.length
+          games.push(
+            ...provider.games.map((game) => convertApiGameToDisplayGame(game, provider.game_code)),
+          )
+        })
+      }
+    }
+  }
+
+  // 根據遊戲篩選器過濾 - 移除對 "all" 的特殊處理
+  if (activeGameFilter.value) {
+    games = games.filter(
+      (game) => game.game_code?.toLowerCase() === activeGameFilter.value.toLowerCase(),
+    )
+  }
+
+  return games
+})
+
+console.log(filteredGames.value, 'filteredGames')
+
+// 獲取第三方遊戲資料
+const fetchThirdPartyGames = async () => {
+  try {
+    loading.value = true
+    const response = await getThirdPartyGames()
+
+    if (response.status === 0 && response.data?.gameMenu) {
+      gameMenuData.value = response.data.gameMenu
+    }
+  } catch (error) {
+    console.error('獲取第三方遊戲失敗:', error)
+  } finally {
+    loading.value = false
+  }
+}
+
+// 檢測是否為移動設備
+const isMobile = () => {
+  return (
+    /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) ||
+    window.innerWidth <= 768
+  )
+}
+
+// 顯示載入狀態
+const gameLoading = ref<string | null>(null)
+
+// 最愛遊戲狀態管理
+const favoriteGames = ref<Set<string>>(new Set())
+const favoriteLoading = ref<string | null>(null)
+
+// 切換最愛狀態
+const toggleFavorite = async (game: Game, event: Event) => {
+  event.stopPropagation() // 阻止事件冒泡，避免觸發遊戲進入
+
+  if (!game.game_code) {
+    console.error('遊戲代碼不存在')
+    return
+  }
+
+  const gameKey = `${game.game_code}_${game.GameID || 'lobby'}`
+  // 優先使用 API 提供的 is_favorite 狀態，備用本地狀態
+  const isCurrentlyFavorite =
+    game.is_favorite !== undefined ? game.is_favorite : favoriteGames.value.has(gameKey)
+  const action = isCurrentlyFavorite ? 'remove' : 'add'
+
+  // 設置載入狀態
+  favoriteLoading.value = gameKey
+
+  try {
+    const response = await userFavoriteThirdGameManage(action, game.game_code, game.GameID)
+
+    if (response.status === 0) {
+      if (action === 'add') {
+        favoriteGames.value.add(gameKey)
+      } else {
+        favoriteGames.value.delete(gameKey)
+      }
+      // 觸發響應式更新
+      game.isFavorite = action === 'add'
+      game.is_favorite = action === 'add'
+
+      // 重新獲取遊戲列表以更新最愛狀態
+      await fetchThirdPartyGames()
+    } else {
+      console.error('最愛操作失敗:', response.desc)
+      alert(`最愛操作失敗：${response.desc}`)
+    }
+  } catch (error) {
+    console.error('最愛操作API錯誤:', error)
+    alert('最愛操作失敗，請檢查網路連線')
+  } finally {
+    // 清除載入狀態
+    favoriteLoading.value = null
+  }
+}
+
+// 切換下拉菜單遊戲最愛狀態（真人遊戲和體育遊戲）
+const toggleFavoriteDropdown = async (game: DropdownGame, event: Event) => {
+  event.stopPropagation() // 阻止事件冒泡，避免觸發遊戲進入
+
+  if (!game.gameCode) {
+    console.error('遊戲代碼不存在')
+    return
+  }
+
+  const gameKey = `${game.gameCode}_lobby`
+  // 優先使用 API 提供的 is_favorite 狀態，備用本地狀態
+  const isCurrentlyFavorite =
+    game.is_favorite !== undefined ? game.is_favorite : favoriteGames.value.has(gameKey)
+  const action = isCurrentlyFavorite ? 'remove' : 'add'
+
+  // 設置載入狀態
+  favoriteLoading.value = gameKey
+
+  try {
+    const response = await userFavoriteThirdGameManage(action, game.gameCode)
+
+    if (response.status === 0) {
+      if (action === 'add') {
+        favoriteGames.value.add(gameKey)
+      } else {
+        favoriteGames.value.delete(gameKey)
+      }
+      // 觸發響應式更新
+      game.isFavorite = action === 'add'
+      game.is_favorite = action === 'add'
+
+      // 重新獲取遊戲列表以更新最愛狀態
+      await fetchThirdPartyGames()
+    } else {
+      console.error('最愛操作失敗:', response.desc)
+      alert(`最愛操作失敗：${response.desc}`)
+    }
+  } catch (error) {
+    console.error('最愛操作API錯誤:', error)
+    alert('最愛操作失敗，請檢查網路連線')
+  } finally {
+    // 清除載入狀態
+    favoriteLoading.value = null
+  }
+}
+
+// 進入遊戲
+const enterGame = async (game: Game) => {
+  if (!game.game_code) {
+    console.error('遊戲代碼不存在')
+    return
+  }
+
+  // 設置載入狀態
+  gameLoading.value = game.id
+
+  try {
+    console.log(game.game_code, 'game.game_code')
+    console.log(game.GameID, 'game.GameID')
+    console.log(game.isLobby, 'game.isLobby')
+
+    // 手機版解決方案：先同步打開一個空白視窗
+    let newWindow: Window | null = null
+    if (isMobile()) {
+      // 在用戶點擊事件的同步上下文中打開視窗
+      newWindow = window.open('about:blank', '_blank')
+      if (!newWindow) {
+        // 如果仍然被阻擋，改用當前視窗跳轉
+        console.warn('彈出視窗被阻擋，將在當前視窗開啟遊戲')
+      }
+    }
+
+    // 如果是遊戲大廳或沒有 GameID，不傳遞 GameID
+    const response =
+      game.isLobby || !game.GameID
+        ? await userLoginThirdGame(game.game_code)
+        : await userLoginThirdGame(game.game_code, game.GameID)
+
+    if (response.status === 0 && response.data?.game_url) {
+      if (isMobile()) {
+        if (newWindow && !newWindow.closed) {
+          // 如果新視窗可用，導向遊戲網址
+          newWindow.location.href = response.data.game_url
+        } else {
+          // 如果新視窗不可用，在當前視窗開啟
+          window.location.href = response.data.game_url
+        }
+      } else {
+        // 桌面版維持原有邏輯
+        window.open(response.data.game_url, '_blank')
+      }
+    } else {
+      // 如果API失敗，關閉已打開的空白視窗
+      if (newWindow && !newWindow.closed) {
+        newWindow.close()
+      }
+      console.error('進入遊戲失敗:', response.desc)
+      push.error(response.desc)
+    }
+  } catch (error) {
+    // 如果發生錯誤，關閉已打開的空白視窗
+    if (isMobile()) {
+      // 嘗試關閉可能已打開的視窗
+      try {
+        const windows = (window as unknown as { __gameWindows?: Window[] }).__gameWindows || []
+        windows.forEach((w: Window) => {
+          if (!w.closed) w.close()
+        })
+      } catch {
+        // 忽略關閉視窗的錯誤
+      }
+    }
+    console.error('進入遊戲API錯誤:', error)
+    push.error('遊戲載入失敗，請檢查網路連線')
+  } finally {
+    // 清除載入狀態
+    gameLoading.value = null
+  }
+}
+
+// 真人遊戲數據
+const liveGames = computed((): DropdownGame[] => {
+  if (!gameMenuData.value?.C) return []
+
+  const liveProviders = Object.values(gameMenuData.value.C)
+  const games: DropdownGame[] = []
+
+  liveProviders.forEach((provider: GameProvider) => {
+    const gameKey = `${provider.game_code}_lobby`
+    games.push({
+      id: provider.game_code,
+      name: provider.name,
+      backgroundImage: '/images/game_imgs/C/bg/' + provider.game_code + '.png',
+      logo: '/images/game_imgs/C/logo/' + provider.game_code + '.png',
+      gameCode: provider.game_code,
+      is_favorite: provider.is_favorite, // 使用 API 提供的 is_favorite 欄位
+      isFavorite: provider.is_favorite || favoriteGames.value.has(gameKey), // 優先使用 API 資料，備用本地狀態
+    })
+  })
+
+  return games
+})
+
+// 體育遊戲數據
+const sportsGames = computed((): DropdownGame[] => {
+  if (!gameMenuData.value?.B) return []
+
+  const sportsProviders = Object.values(gameMenuData.value.B)
+  const games: DropdownGame[] = []
+
+  sportsProviders.forEach((provider: GameProvider) => {
+    const gameKey = `${provider.game_code}_lobby`
+    games.push({
+      id: provider.game_code,
+      name: provider.name,
+      backgroundImage: '/images/game_imgs/B/bg/' + provider.game_code + '.png',
+      logo: '/images/game_imgs/B/logo/' + provider.game_code + '.png',
+      gameCode: provider.game_code,
+      is_favorite: provider.is_favorite, // 使用 API 提供的 is_favorite 欄位
+      isFavorite: provider.is_favorite || favoriteGames.value.has(gameKey), // 優先使用 API 資料，備用本地狀態
+    })
+  })
+
+  return games
+})
+
+// 進入下拉菜單遊戲
+const enterDropdownGame = async (game: DropdownGame) => {
+  if (!game.gameCode) {
+    console.error('遊戲代碼不存在')
+    return
+  }
+
+  // 設置載入狀態
+  gameLoading.value = game.id
+
+  try {
+    console.log(game.gameCode, 'dropdown game.gameCode')
+
+    // 手機版解決方案：先同步打開一個空白視窗
+    let newWindow: Window | null = null
+    if (isMobile()) {
+      // 在用戶點擊事件的同步上下文中打開視窗
+      newWindow = window.open('about:blank', '_blank')
+      if (!newWindow) {
+        // 如果仍然被阻擋，改用當前視窗跳轉
+        console.warn('彈出視窗被阻擋，將在當前視窗開啟遊戲')
+      }
+    }
+
+    // 使用遊戲提供商代碼進入遊戲大廳
+    const response = await userLoginThirdGame(game.gameCode)
+
+    if (response.status === 0 && response.data?.game_url) {
+      if (isMobile()) {
+        if (newWindow && !newWindow.closed) {
+          // 如果新視窗可用，導向遊戲網址
+          newWindow.location.href = response.data.game_url
+        } else {
+          // 如果新視窗不可用，在當前視窗開啟
+          window.location.href = response.data.game_url
+        }
+      } else {
+        // 桌面版維持原有邏輯
+        window.open(response.data.game_url, '_blank')
+      }
+    } else {
+      // 如果API失敗，關閉已打開的空白視窗
+      if (newWindow && !newWindow.closed) {
+        newWindow.close()
+      }
+      console.error('進入遊戲失敗:', response.desc)
+      alert('進入遊戲失敗，請稍後再試')
+    }
+  } catch (error) {
+    // 如果發生錯誤，關閉已打開的空白視窗
+    if (isMobile()) {
+      // 嘗試關閉可能已打開的視窗
+      try {
+        const windows = (window as unknown as { __gameWindows?: Window[] }).__gameWindows || []
+        windows.forEach((w: Window) => {
+          if (!w.closed) w.close()
+        })
+      } catch {
+        // 忽略關閉視窗的錯誤
+      }
+    }
+    console.error('進入遊戲API錯誤:', error)
+    alert('遊戲載入失敗，請檢查網路連線')
+  } finally {
+    // 清除載入狀態
+    gameLoading.value = null
+  }
+}
+
+const setActiveCategory = (categoryId: string) => {
+  activeCategory.value = categoryId
+  // 當分類改變時，設置為第一個可用的遊戲篩選器
+  // 這會由 watcher 自動處理
+}
+
+const setActiveGameFilter = (filterId: string) => {
+  activeGameFilter.value = filterId
+}
+
+// 滾動功能
+const scrollCategory = () => {
+  if (categoryScrollContainer.value) {
+    const container = categoryScrollContainer.value
+    const scrollAmount = 200 // 每次滾動的距離
+    container.scrollBy({
+      left: scrollAmount,
+      behavior: 'smooth',
+    })
+    // 如果滾動到最右邊，重新開始
+    setTimeout(() => {
+      if (container.scrollLeft + container.clientWidth >= container.scrollWidth - 10) {
+        container.scrollTo({ left: 0, behavior: 'smooth' })
+      }
+    }, 300)
+  }
+}
+
+const scrollFilter = () => {
+  if (filterScrollContainer.value) {
+    const container = filterScrollContainer.value
+    const scrollAmount = 200 // 每次滾動的距離
+    container.scrollBy({
+      left: scrollAmount,
+      behavior: 'smooth',
+    })
+    // 如果滾動到最右邊，重新開始
+    setTimeout(() => {
+      if (container.scrollLeft + container.clientWidth >= container.scrollWidth - 10) {
+        container.scrollTo({ left: 0, behavior: 'smooth' })
+      }
+    }, 300)
+  }
+}
+
+// 檢查是否需要顯示滾動箭頭
+const checkScrollArrows = () => {
+  // 只在手機版檢查
+  if (window.innerWidth <= 768) {
+    // 檢查 category 滾動箭頭
+    if (categoryScrollContainer.value) {
+      const container = categoryScrollContainer.value
+      showCategoryScrollArrow.value = container.scrollWidth > container.clientWidth
+    }
+
+    // 檢查 filter 滾動箭頭
+    if (filterScrollContainer.value) {
+      const container = filterScrollContainer.value
+      showFilterScrollArrow.value = container.scrollWidth > container.clientWidth
+    }
+  } else {
+    showCategoryScrollArrow.value = false
+    showFilterScrollArrow.value = false
+  }
+}
+
+// 監聽 gameFilters 變化，自動設置第一個 filter
+watch(
+  gameFilters,
+  (newFilters) => {
+    if (newFilters.length > 0 && !activeGameFilter.value) {
+      activeGameFilter.value = newFilters[0].id
+    }
+    // 如果當前選中的 filter 不在新的 filters 列表中，設置為第一個
+    if (newFilters.length > 0 && !newFilters.find((f) => f.id === activeGameFilter.value)) {
+      activeGameFilter.value = newFilters[0].id
+    }
+  },
+  { immediate: true },
+)
+
+// 組件掛載時獲取遊戲資料
+onMounted(() => {
+  fetchThirdPartyGames()
+
+  // 檢查滾動箭頭
+  nextTick(() => {
+    checkScrollArrows()
+  })
+
+  // 監聽視窗大小變化
+  window.addEventListener('resize', checkScrollArrows)
+})
+
+// 組件卸載時清除監聽器
+onUnmounted(() => {
+  window.removeEventListener('resize', checkScrollArrows)
+})
+
+// 監聽遊戲數據變化，重新檢查滾動箭頭
+watch(gameMenuData, () => {
+  nextTick(() => {
+    checkScrollArrows()
+  })
+})
+
+// 監聽遊戲篩選器變化，重新檢查滾動箭頭
+watch(gameFilters, () => {
+  nextTick(() => {
+    checkScrollArrows()
+  })
+})
+</script>
+
+<style scoped>
+/* 移除所有自定義CSS，完全使用Tailwind */
+
+/* 隱藏滾動條 */
+.scrollbar-hide {
+  -ms-overflow-style: none; /* Internet Explorer 10+ */
+  scrollbar-width: none; /* Firefox */
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none; /* Safari and Chrome */
+}
+.category-item.active {
+  background-image: url('@/assets/images/category_active_btn_bg.png');
+  background-size: cover;
+}
+
+.category-container {
+  background-image: url('@/assets/images/category_container_bg.png');
+  background-size: cover;
+}
+
+.game-filter-container {
+  background-image: url('@/assets/images/game_filter_container_bg.png');
+  background-size: 100% 100%;
+}
+
+.filter-btn.filter-btn-active {
+  background: linear-gradient(262deg, #ffd893, #fff1d3, #ffd893);
+  border-radius: 30px;
+  border: none;
+  box-shadow: 0 2px 3px 0 #d6a960;
+  /* border-image: linear-gradient(0deg, #f9b055, #fce6b8) 2 2; */
+}
+.filter-btn {
+  background: rgba(255, 255, 255, 0.5);
+  border: 1px solid #ffa600;
+}
+
+.game-card {
+  background-image: url('@/assets/images/game_card_bg.png');
+  background-size: cover;
+}
+
+.game-cards-container {
+  background-image: url('@/assets/images/game_card_container_bg.png');
+  background-size: cover;
+}
+
+/* 下拉菜單樣式 */
+.dropdown-menu {
+  animation: slideDown 0.3s ease-out;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.game-entry {
+  position: relative;
+  overflow: hidden;
+}
+
+.game-entry::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(45deg, transparent, rgba(249, 176, 85, 0.1), transparent);
+  transform: translateX(-100%);
+  transition: transform 0.6s;
+  z-index: 1;
+}
+
+.game-entry:hover::before {
+  transform: translateX(100%);
+}
+
+.game-entry::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: linear-gradient(45deg, #f9b055, #fce6b8) border-box;
+  mask:
+    linear-gradient(#fff 0 0) padding-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: subtract;
+  -webkit-mask:
+    linear-gradient(#fff 0 0) padding-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: subtract;
+  opacity: 0;
+  transition: opacity 0.3s;
+  z-index: -1;
+}
+
+.game-entry:hover::after {
+  opacity: 1;
+}
+
+/* 分類按鈕 hover 效果 */
+.category-item:hover {
+  transform: translateY(-2px);
+  transition: transform 0.2s ease;
+}
+
+/* 下拉菜單遊戲卡片邊框發光效果 */
+.game-entry:hover {
+  box-shadow:
+    0 0 2px rgba(249, 176, 85, 0.3),
+    0 0 4px rgba(249, 176, 85, 0.2),
+    0 0 8px rgba(249, 176, 85, 0.1);
+}
+
+/* 響應式設計 */
+@media (max-width: 1024px) {
+  .dropdown-menu .grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .dropdown-menu .grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .game-entry {
+    height: 160px;
+  }
+
+  /* 手機版分類容器樣式調整 */
+  .category-container {
+    background-size: 100% 100%;
+    min-height: 45px;
+  }
+
+  /* 手機版遊戲篩選器樣式調整 */
+  .game-filter-container {
+    background-size: 100% 100%;
+  }
+
+  /* 手機版遊戲卡片間距調整 */
+  .game-card {
+    margin-bottom: 0;
+  }
+
+  /* 手機版真人和體育遊戲卡片調整 */
+  .live-game-entry,
+  .sports-game-entry {
+    flex: 0 0 auto;
+  }
+
+  /* 強制手機版分類項目在同一行 */
+  .category-container > div {
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+  }
+
+  .category-item {
+    flex-shrink: 0 !important;
+    white-space: nowrap;
+  }
+
+  /* 手機版遊戲篩選器同一行顯示 */
+  .game-filter-container > div {
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+  }
+
+  .category-item {
+    width: 80px;
+  }
+
+  .category-item.active {
+    width: 80px;
+    background-image: url('@/assets/images/category_active_btn_bg_mobile.png');
+  }
+}
+</style>
