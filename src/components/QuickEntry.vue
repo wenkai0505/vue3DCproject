@@ -62,11 +62,10 @@
 
 <script setup lang="ts">
 import { ref, reactive, onMounted, onUnmounted } from 'vue'
-import { push } from 'notivue'
 import { useUserStore } from '@/stores/user'
 import customer from '@/assets/images/quick_customer.png'
 import task from '@/assets/images/quick_task.png'
-import discount from '@/assets/images/quick_discount.png'
+import coupon from '@/assets/images/quick_discount.png'
 import { useRouter } from 'vue-router'
 
 const router = useRouter()
@@ -107,10 +106,10 @@ const quickActions = [
     need_login: true,
   },
   {
-    type: 'discount',
-    icon: 'discount',
+    type: 'coupon',
+    icon: 'coupon',
     title: '優惠',
-    img: discount,
+    img: coupon,
     need_login: true,
   },
 ]
@@ -132,9 +131,9 @@ const handleQuickAction = (type: string) => {
       // 任務相關操作
       router.push('/user-center/tasks')
       break
-    case 'discount':
+    case 'coupon':
       // 優惠相關操作
-      push.info('優惠相關操作')
+      router.push('/user-center/coupons')
       break
     default:
       break
@@ -210,19 +209,8 @@ const onDrag = (e: MouseEvent | TouchEvent) => {
 }
 
 const stopDrag = (e: MouseEvent | TouchEvent) => {
-  // 如果是真正的拖拽，保存位置
+  // 如果是真正的拖拽，阻止點擊事件
   if (isDragging.value) {
-    // 保存位置到 localStorage
-    if (quickEntryRef.value) {
-      const rect = quickEntryRef.value.getBoundingClientRect()
-      const savedPosition = {
-        left: rect.left,
-        top: rect.top,
-      }
-      localStorage.setItem('quickEntryPosition', JSON.stringify(savedPosition))
-    }
-
-    // 拖拽時阻止點擊事件
     e.preventDefault()
     e.stopPropagation()
   }
@@ -231,25 +219,7 @@ const stopDrag = (e: MouseEvent | TouchEvent) => {
   isDragging.value = false
 }
 
-// 從 localStorage 載入位置
-const loadPosition = () => {
-  const savedPosition = localStorage.getItem('quickEntryPosition')
-  if (savedPosition) {
-    try {
-      const pos = JSON.parse(savedPosition)
-      position.left = `${pos.left}px`
-      position.top = `${pos.top}px`
-      position.right = 'auto'
-      position.bottom = 'auto'
-      position.transform = 'none'
-    } catch (e) {
-      console.error('Failed to load position:', e)
-    }
-  }
-}
-
 onMounted(() => {
-  loadPosition()
   document.addEventListener('mousemove', onDrag)
   document.addEventListener('mouseup', stopDrag)
   document.addEventListener('touchmove', onDrag)

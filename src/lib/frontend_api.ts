@@ -415,6 +415,13 @@ export interface PlayerThirdGameInfo {
   uid: string
   balance: number
   status: string
+  raw_response?: {
+    code: number
+    msg?: {
+      currency?: string
+      amount?: string
+    }
+  }
 }
 
 export interface PlayerThirdGameResponse {
