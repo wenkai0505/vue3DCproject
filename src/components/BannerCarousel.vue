@@ -179,13 +179,17 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
+.banner-carousel {
+  height: 400px;
+}
+
 .carousel-container {
-  height: auto;
-  min-height: 200px;
+  height: 100%;
 }
 
 .carousel-slide img {
   width: 100%;
+  height: 100%;
   object-fit: cover;
 }
 
