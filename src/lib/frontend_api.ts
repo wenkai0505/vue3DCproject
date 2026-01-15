@@ -510,7 +510,7 @@ export const uploadImage = (file: File): Promise<UploadResponse> => {
   const formData = new FormData()
   formData.append('file', file)
 
-  return axios.post('https://api.dcocos.top/oss/oss_upload.php', formData, {
+  return axios.post(API_BASE_URL + '/oss/oss_upload.php', formData, {
     headers: {
       'Content-Type': 'multipart/form-data',
     },
