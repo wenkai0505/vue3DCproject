@@ -1031,6 +1031,7 @@ const withdrawMethodOptions = [
   { value: '1', label: '銀行帳戶' },
   { value: '6', label: 'USDT' },
   { value: '7', label: '魔力紅' },
+  { value: '8', label: '鈦富' },
 ]
 
 // 金幣類型相關狀態
@@ -1580,6 +1581,7 @@ const getWithdrawMethodLabel = (method: number) => {
     1: '銀行帳戶',
     6: 'USDT',
     7: '魔力紅',
+    8: '鈦富',
   }
   return methods[method as keyof typeof methods] || `方式${method}`
 }
@@ -1597,6 +1599,9 @@ const getAccountInfo = (item: WithdrawOrder) => {
   } else if (item.withdraw_method === 7) {
     // 魔力紅
     return item.third_mapping_url ? '魔力紅帳戶' : '-'
+  } else if (item.withdraw_method === 8) {
+    // 鈦富
+    return item.third_mapping_url ? '鈦富帳戶' : '-'
   }
   return '-'
 }

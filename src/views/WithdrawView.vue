@@ -411,7 +411,9 @@
                     ? '提領銀行帳戶'
                     : selectedWalletType === 'usdt'
                       ? '提領USDT錢包'
-                      : '提領魔力紅帳戶'
+                      : selectedWalletType === 'tf21pay'
+                        ? '提領鈦富帳戶'
+                        : '提領魔力紅帳戶'
                 }}
               </div>
               <div class="space-y-1">
@@ -616,7 +618,9 @@
                       : withdrawOrderInfo.withdraw_method === 6
                         ? 'USDT'
                         : withdrawOrderInfo.withdraw_method === 7
-                          ? (selectedWalletType === 'tf21pay' ? '鈦富' : '魔力紅')
+                          ? '魔力紅'
+                          : withdrawOrderInfo.withdraw_method === 8
+                            ? '鈦富'
                           : '其他'
                   }}</span>
                 </div>
@@ -775,7 +779,7 @@ const handleAccountChange = (option: { value: string | number; label: string }) 
 }
 
 const getAccountDisplayText = (account: BankAccountData | UsdtWalletData): string => {
-  if (selectedWalletType.value === 'bank' || selectedWalletType.value === 'moli') {
+  if (selectedWalletType.value === 'bank' || selectedWalletType.value === 'moli' || selectedWalletType.value === 'tf21pay') {
     const bankAccount = account as BankAccountData
     return `${bankAccount.bank_name} ${bankAccount.account_number}`
   } else {
@@ -844,7 +848,7 @@ const confirmWithdraw = async () => {
     const withdrawData = {
       amount: Math.round(parseFloat(formData.value.withdrawAmount) * 1000), // 轉換為API需要的格式
       withdraw_method:
-        selectedWalletType.value === 'bank' ? 1 : selectedWalletType.value === 'usdt' ? 6 : 7,
+        selectedWalletType.value === 'bank' ? 1 : selectedWalletType.value === 'usdt' ? 6 : selectedWalletType.value === 'moli' ? 7 : selectedWalletType.value === 'tf21pay' ? 8 : 0,
       withdraw_account_id: parseInt(formData.value.accountId),
     }
 
