@@ -773,10 +773,11 @@ const enterGame = async (game: Game) => {
     }
 
     // 如果是遊戲大廳或沒有 GameID，不傳遞 GameID
+    const deviceType = isMobile() ? 'mobile' : 'pc'
     const response =
       game.isLobby || !game.GameID
-        ? await userLoginThirdGame(game.game_code)
-        : await userLoginThirdGame(game.game_code, game.GameID)
+        ? await userLoginThirdGame(game.game_code, undefined, deviceType)
+        : await userLoginThirdGame(game.game_code, game.GameID, deviceType)
 
     if (response.status === 0 && response.data?.game_url) {
       if (isMobile()) {
@@ -891,7 +892,8 @@ const enterDropdownGame = async (game: DropdownGame) => {
     }
 
     // 使用遊戲提供商代碼進入遊戲大廳
-    const response = await userLoginThirdGame(game.gameCode)
+    const deviceType = isMobile() ? 'mobile' : 'pc'
+    const response = await userLoginThirdGame(game.gameCode, undefined, deviceType)
 
     if (response.status === 0 && response.data?.game_url) {
       if (isMobile()) {

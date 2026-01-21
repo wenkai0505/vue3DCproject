@@ -123,6 +123,9 @@ export interface UserFindData {
   id_card_number: string
   id_card_front_img_path: string
   id_card_back_img: string
+  issue_site_id: string
+  apply_code: string
+  apply_yymmdd: string
   account_status: string
   birthday: string
   account_verify_status: string
@@ -161,6 +164,9 @@ export interface UserData {
   id_card_number: string
   id_card_front_img_path: string
   id_card_back_img: string
+  issue_site_id?: string
+  apply_code?: string
+  apply_yymmdd?: string
   account_status: number
   birthday: string
   account_verify_status: number
@@ -395,6 +401,7 @@ export interface LoginThirdGameResponse {
 export const userLoginThirdGame = (
   company: string,
   GameID?: string,
+  device_type?: 'pc' | 'mobile',
 ): Promise<LoginThirdGameResponse> => {
   const params: Record<string, string> = {
     request: 'user_login_third_game',
@@ -403,6 +410,10 @@ export const userLoginThirdGame = (
 
   if (GameID) {
     params.GameID = GameID
+  }
+
+  if (device_type) {
+    params.device_type = device_type
   }
 
   return frontendApi.get('/api.php', {
@@ -497,6 +508,9 @@ export interface UserVerificationRequest {
   birthday: string
   withdraw_password: string
   password: string
+  issue_site_id: string
+  apply_code: number
+  apply_yymmdd: string
 }
 
 export interface UserVerificationResponse {
@@ -535,6 +549,9 @@ export const userVerification = (
       birthday: verificationData.birthday,
       withdraw_password: verificationData.withdraw_password,
       password: verificationData.password,
+      issue_site_id: verificationData.issue_site_id,
+      apply_code: verificationData.apply_code,
+      apply_yymmdd: verificationData.apply_yymmdd,
     },
   })
 }

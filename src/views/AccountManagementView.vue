@@ -911,6 +911,78 @@
                   {{ getIdentitySubmitButtonText }}
                 </button>
               </div>
+            <div class="hidden md:flex items-start justify-between mt-6 gap-6">
+              <div class="flex-1">
+                <h3 class="text-[#fff] text-[14px] mb-2">發證地點</h3>
+                <div class="custom-select-wrapper">
+                  <CustomSelect
+                    v-model="profileForm.issueSiteId"
+                    :options="issueSiteOptions"
+                    placeholder="請選擇發證地點"
+                    :disabled="!isFormEditable"
+                  />
+                </div>
+              </div>
+              <div class="flex-1">
+                <h3 class="text-[#fff] text-[14px] mb-2">領補換類別</h3>
+                <div class="custom-select-wrapper">
+                  <CustomSelect
+                    v-model="profileForm.applyCode"
+                    :options="applyCodeOptions"
+                    placeholder="請選擇類別"
+                    :disabled="!isFormEditable"
+                  />
+                </div>
+              </div>
+              <div class="flex-1">
+                <h3 class="text-[#fff] text-[14px] mb-2">發證日期</h3>
+                <input
+                  v-model="profileForm.applyDate"
+                  type="date"
+                  :disabled="!isFormEditable"
+                  class="w-full px-4 py-3 bg-[#263042] border border-dashed border-[#DBB275] rounded-lg text-[#DBB275] placeholder-[#999] focus:border-[#D3CDA8] focus:outline-none transition-colors"
+                  :class="{ 'opacity-50 cursor-not-allowed': !isFormEditable }"
+                />
+                <p class="text-[#B0B0B0] text-[12px] mt-1">會自動轉換為民國YYYMMDD</p>
+              </div>
+            </div>
+
+            <div class="md:hidden space-y-4 mt-4">
+              <div class="space-y-2">
+                <h3 class="text-[#fff] text-[14px]">發證地點</h3>
+                <div class="custom-select-wrapper">
+                  <CustomSelect
+                    v-model="profileForm.issueSiteId"
+                    :options="issueSiteOptions"
+                    placeholder="請選擇發證地點"
+                    :disabled="!isFormEditable"
+                  />
+                </div>
+              </div>
+              <div class="space-y-2">
+                <h3 class="text-[#fff] text-[14px]">領補換類別</h3>
+                <div class="custom-select-wrapper">
+                  <CustomSelect
+                    v-model="profileForm.applyCode"
+                    :options="applyCodeOptions"
+                    placeholder="請選擇類別"
+                    :disabled="!isFormEditable"
+                  />
+                </div>
+              </div>
+              <div class="space-y-2">
+                <h3 class="text-[#fff] text-[14px]">發證日期</h3>
+                <input
+                  v-model="profileForm.applyDate"
+                  type="date"
+                  :disabled="!isFormEditable"
+                  class="w-full px-4 py-3 bg-[#263042] border border-dashed border-[#DBB275] rounded-lg text-[#DBB275] placeholder-[#999] focus:border-[#D3CDA8] focus:outline-none transition-colors"
+                  :class="{ 'opacity-50 cursor-not-allowed': !isFormEditable }"
+                />
+                <p class="text-[#B0B0B0] text-[12px]">會自動轉換為民國YYYMMDD</p>
+              </div>
+            </div>
+
             </template>
 
             <!-- 銀行戶頭驗證 Tab -->
@@ -1718,7 +1790,46 @@ const profileForm = ref({
   identityNumber: '',
   idCardFrontUrl: '',
   idCardBackUrl: '',
+  issueSiteId: '',
+  applyCode: '',
+  applyDate: '',
 })
+
+const issueSiteOptions = [
+  { value: '10001', label: '10001 北縣' },
+  { value: '10002', label: '10002 宜縣' },
+  { value: '10003', label: '10003 桃縣' },
+  { value: '10004', label: '10004 竹縣' },
+  { value: '10005', label: '10005 苗縣' },
+  { value: '10006', label: '10006 中縣' },
+  { value: '10007', label: '10007 彰縣' },
+  { value: '10008', label: '10008 投縣' },
+  { value: '10009', label: '10009 雲縣' },
+  { value: '10010', label: '10010 嘉縣' },
+  { value: '10011', label: '10011 南縣' },
+  { value: '10012', label: '10012 高縣' },
+  { value: '10013', label: '10013 屏縣' },
+  { value: '10014', label: '10014 東縣' },
+  { value: '10015', label: '10015 花縣' },
+  { value: '10016', label: '10016 澎縣' },
+  { value: '10017', label: '10017 基市' },
+  { value: '10018', label: '10018 竹市' },
+  { value: '10020', label: '10020 嘉市' },
+  { value: '09007', label: '09007 連江' },
+  { value: '09020', label: '09020 金門' },
+  { value: '63000', label: '63000 北市' },
+  { value: '64000', label: '64000 高市' },
+  { value: '65000', label: '65000 新北市' },
+  { value: '66000', label: '66000 中市' },
+  { value: '67000', label: '67000 南市' },
+  { value: '68000', label: '68000 桃市' },
+]
+
+const applyCodeOptions = [
+  { value: '1', label: '1 初發' },
+  { value: '2', label: '2 補發' },
+  { value: '3', label: '3 換發' },
+]
 
 // 銀行代碼列表
 const bankCodeList = ref<Record<string, BankCode>>({})
@@ -1805,6 +1916,9 @@ const canSubmitIdentity = computed(() => {
     profileForm.value.password &&
     profileForm.value.withdrawPassword &&
     profileForm.value.identityNumber &&
+    profileForm.value.issueSiteId &&
+    profileForm.value.applyCode &&
+    profileForm.value.applyDate &&
     profileForm.value.idCardFrontUrl &&
     profileForm.value.idCardBackUrl
   )
@@ -1914,7 +2028,41 @@ const prefillFormData = () => {
     profileForm.value.identityNumber = userStore.userData.id_card_number || ''
     profileForm.value.idCardFrontUrl = userStore.userData.id_card_front_img_path || ''
     profileForm.value.idCardBackUrl = userStore.userData.id_card_back_img || ''
+    profileForm.value.issueSiteId = userStore.userData.issue_site_id || ''
+    profileForm.value.applyCode = userStore.userData.apply_code ? String(userStore.userData.apply_code) : ''
+    profileForm.value.applyDate = convertApplyYymmddToIso(userStore.userData.apply_yymmdd)
   }
+}
+
+function convertApplyYymmddToIso(value: string | null | undefined): string {
+  if (!value) return ''
+  const trimmed = value.toString()
+  if (!/^\d{6,7}$/.test(trimmed)) {
+    return ''
+  }
+  const yearPart = trimmed.slice(0, trimmed.length - 4)
+  const month = trimmed.slice(-4, -2)
+  const day = trimmed.slice(-2)
+  const yearNumber = parseInt(yearPart, 10)
+  if (Number.isNaN(yearNumber)) {
+    return ''
+  }
+  const gregorianYear = yearNumber + 1911
+  return `${gregorianYear}-${month}-${day}`
+}
+
+function convertDateToApplyYymmdd(value: string | null | undefined): string {
+  if (!value) return ''
+  const parts = (value || '').split('-')
+  if (parts.length !== 3) {
+    return ''
+  }
+  const [year, month, day] = parts
+  const rocYear = Number(year) - 1911
+  if (Number.isNaN(rocYear)) {
+    return ''
+  }
+  return `${String(rocYear).padStart(3, '0')}${month}${day}`
 }
 
 // 獲取 USDT 錢包資料並預填表單
@@ -2158,6 +2306,9 @@ const handleIdentitySubmit = async () => {
     if (!profileForm.value.password) missingFields.push('密碼')
     if (!profileForm.value.withdrawPassword) missingFields.push('提領密碼')
     if (!profileForm.value.identityNumber) missingFields.push('身分證字號')
+    if (!profileForm.value.issueSiteId) missingFields.push('發證地點')
+    if (!profileForm.value.applyCode) missingFields.push('領補換類別')
+    if (!profileForm.value.applyDate) missingFields.push('發證日期')
     if (!profileForm.value.idCardFrontUrl) missingFields.push('身分證正面照片')
     if (!profileForm.value.idCardBackUrl) missingFields.push('身分證反面照片')
 
@@ -2183,6 +2334,9 @@ const handleIdentitySubmit = async () => {
       birthday: profileForm.value.birthday,
       withdraw_password: profileForm.value.withdrawPassword,
       password: profileForm.value.password,
+      issue_site_id: profileForm.value.issueSiteId,
+      apply_code: Number(profileForm.value.applyCode),
+      apply_yymmdd: convertDateToApplyYymmdd(profileForm.value.applyDate),
     }
 
     const response = await userVerification(verificationData)
