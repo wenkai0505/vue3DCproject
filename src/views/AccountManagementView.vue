@@ -848,42 +848,12 @@
                   </div>
                 </div>
 
-                <!-- 手機版表單輸入 -->
-                <div class="space-y-4">
-                  <!-- 身分證字號 -->
-                  <div class="space-y-2">
-                    <h3 class="text-[#fff] text-[14px]">請填寫您的身分證字號</h3>
-                    <input
-                      v-model="profileForm.identityNumber"
-                      type="text"
-                      placeholder="起首為一個大寫英文字母接九個阿拉伯數字"
-                      required
-                      :disabled="!isFormEditable"
-                      class="w-full px-4 py-3 bg-[#263042] border border-dashed border-[#DBB275] rounded-lg text-[#DBB275] placeholder-[#999] focus:border-[#D3CDA8] focus:outline-none transition-colors"
-                      :class="{ 'opacity-50 cursor-not-allowed': !isFormEditable }"
-                    />
-                    <div class="text-[#A8A8A8] text-[12px]">
-                      起首為一個大寫英文字母接續的九個阿拉伯数字
-                    </div>
-                  </div>
-                </div>
-
-                <!-- 手機版提交按鈕 -->
-                <div class="flex justify-center mt-6" v-if="verifyStatus !== 3">
-                  <button
-                    type="button"
-                    @click="handleIdentitySubmit"
-                    :disabled="isSubmitting || verifyStatus === 2"
-                    class="w-full px-6 py-3 bg-[#D3CDA8] text-black rounded-lg hover:bg-[#FFA200] transition-colors font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    {{ getIdentitySubmitButtonText }}
-                  </button>
-                </div>
               </div>
 
-              <!-- 桌面版身分證件說明和輸入 -->
-              <div class="hidden md:flex p-0 justify-start items-start mt-8 space-x-8">
-                <div class="">
+            <!-- 身分證字號與發證資訊 -->
+            <div class="space-y-6 mt-8 md:mt-12">
+              <div class="grid gap-4 md:grid-cols-3">
+                <div class="md:col-span-3">
                   <h3 class="text-[#fff] text-[14px] mb-2">請填寫您的身分證字號</h3>
                   <input
                     v-model="profileForm.identityNumber"
@@ -891,99 +861,64 @@
                     placeholder="起首為一個大寫英文字母接九個阿拉伯數字"
                     required
                     :disabled="!isFormEditable"
-                    class="w-full px-4 py-3 bg-[#263042] border border-dashed border-[#DBB275] rounded-lg text-[#DBB275] placeholder-[#999] focus:border-[#D3CDA8] focus:outline-none transition-colors mb-4"
+                    class="w-full px-4 py-3 bg-[#263042] border border-dashed border-[#DBB275] rounded-lg text-[#DBB275] placeholder-[#999] focus:border-[#D3CDA8] focus:outline-none transition-colors"
                     :class="{ 'opacity-50 cursor-not-allowed': !isFormEditable }"
                   />
-                  <div class="text-[#A8A8A8] text-[14px] mb-4">
-                    起首為一個大寫英文字母奧接續的九個阿拉伯数字
+                  <div class="text-[#A8A8A8] text-[12px]">
+                    起首為一個大寫英文字母接續的九個阿拉伯数字
                   </div>
                 </div>
               </div>
-
-              <!-- 桌面版提交按鈕 -->
-              <div class="hidden md:flex justify-center mt-8" v-if="verifyStatus !== 3">
-                <button
-                  type="button"
-                  @click="handleIdentitySubmit"
-                  :disabled="isSubmitting || verifyStatus === 2"
-                  class="px-12 py-3 rounded-lg font-semibold transition-colors submit-btn disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  {{ getIdentitySubmitButtonText }}
-                </button>
-              </div>
-            <div class="hidden md:flex items-start justify-between mt-6 gap-6">
-              <div class="flex-1">
-                <h3 class="text-[#fff] text-[14px] mb-2">發證地點</h3>
-                <div class="custom-select-wrapper">
-                  <CustomSelect
-                    v-model="profileForm.issueSiteId"
-                    :options="issueSiteOptions"
-                    placeholder="請選擇發證地點"
-                    :disabled="!isFormEditable"
-                  />
+              <div class="grid gap-4 md:grid-cols-3">
+                <div>
+                  <h3 class="text-[#fff] text-[14px] mb-2">發證地點</h3>
+                  <div class="custom-select-wrapper">
+                    <CustomSelect
+                      v-model="profileForm.issueSiteId"
+                      :options="issueSiteOptions"
+                      placeholder="請選擇發證地點"
+                      :disabled="!isFormEditable"
+                    />
+                  </div>
                 </div>
-              </div>
-              <div class="flex-1">
-                <h3 class="text-[#fff] text-[14px] mb-2">領補換類別</h3>
-                <div class="custom-select-wrapper">
-                  <CustomSelect
-                    v-model="profileForm.applyCode"
-                    :options="applyCodeOptions"
-                    placeholder="請選擇類別"
-                    :disabled="!isFormEditable"
-                  />
+                <div>
+                  <h3 class="text-[#fff] text-[14px] mb-2">領補換類別</h3>
+                  <div class="custom-select-wrapper">
+                    <CustomSelect
+                      v-model="profileForm.applyCode"
+                      :options="applyCodeOptions"
+                      placeholder="請選擇類別"
+                      :disabled="!isFormEditable"
+                    />
+                  </div>
                 </div>
-              </div>
-              <div class="flex-1">
-                <h3 class="text-[#fff] text-[14px] mb-2">發證日期</h3>
-                <input
-                  v-model="profileForm.applyDate"
-                  type="date"
-                  :disabled="!isFormEditable"
-                  class="w-full px-4 py-3 bg-[#263042] border border-dashed border-[#DBB275] rounded-lg text-[#DBB275] placeholder-[#999] focus:border-[#D3CDA8] focus:outline-none transition-colors"
-                  :class="{ 'opacity-50 cursor-not-allowed': !isFormEditable }"
-                />
-                <p class="text-[#B0B0B0] text-[12px] mt-1">會自動轉換為民國YYYMMDD</p>
+                <div>
+                  <h3 class="text-[#fff] text-[14px] mb-2">發證日期</h3>
+                      <input
+                        v-model="profileForm.applyDate"
+                        type="text"
+                        placeholder="民國YYYMMDD，例如 1140105"
+                        :disabled="!isFormEditable"
+                        class="w-full px-4 py-3 bg-[#263042] border border-dashed border-[#DBB275] rounded-lg text-[#DBB275] placeholder-[#999] focus:border-[#D3CDA8] focus:outline-none transition-colors"
+                        :class="{ 'opacity-50 cursor-not-allowed': !isFormEditable }"
+                      />
+                  <p class="text-[#B0B0B0] text-[12px] mt-1">會自動轉換為民國YYYMMDD</p>
+                </div>
               </div>
             </div>
 
-            <div class="md:hidden space-y-4 mt-4">
-              <div class="space-y-2">
-                <h3 class="text-[#fff] text-[14px]">發證地點</h3>
-                <div class="custom-select-wrapper">
-                  <CustomSelect
-                    v-model="profileForm.issueSiteId"
-                    :options="issueSiteOptions"
-                    placeholder="請選擇發證地點"
-                    :disabled="!isFormEditable"
-                  />
-                </div>
-              </div>
-              <div class="space-y-2">
-                <h3 class="text-[#fff] text-[14px]">領補換類別</h3>
-                <div class="custom-select-wrapper">
-                  <CustomSelect
-                    v-model="profileForm.applyCode"
-                    :options="applyCodeOptions"
-                    placeholder="請選擇類別"
-                    :disabled="!isFormEditable"
-                  />
-                </div>
-              </div>
-              <div class="space-y-2">
-                <h3 class="text-[#fff] text-[14px]">發證日期</h3>
-                <input
-                  v-model="profileForm.applyDate"
-                  type="date"
-                  :disabled="!isFormEditable"
-                  class="w-full px-4 py-3 bg-[#263042] border border-dashed border-[#DBB275] rounded-lg text-[#DBB275] placeholder-[#999] focus:border-[#D3CDA8] focus:outline-none transition-colors"
-                  :class="{ 'opacity-50 cursor-not-allowed': !isFormEditable }"
-                />
-                <p class="text-[#B0B0B0] text-[12px]">會自動轉換為民國YYYMMDD</p>
-              </div>
+            <div class="flex justify-center mt-6" v-if="verifyStatus !== 3">
+              <button
+                type="button"
+                @click="handleIdentitySubmit"
+                :disabled="isSubmitting || verifyStatus === 2"
+                class="w-full px-6 py-3 bg-[#D3CDA8] text-black rounded-lg hover:bg-[#FFA200] transition-colors font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {{ getIdentitySubmitButtonText }}
+              </button>
             </div>
 
-            </template>
+          </template>
 
             <!-- 銀行戶頭驗證 Tab -->
             <template v-if="currentVerificationTab === 'bank'">
@@ -1796,39 +1731,39 @@ const profileForm = ref({
 })
 
 const issueSiteOptions = [
-  { value: '10001', label: '10001 北縣' },
-  { value: '10002', label: '10002 宜縣' },
-  { value: '10003', label: '10003 桃縣' },
-  { value: '10004', label: '10004 竹縣' },
-  { value: '10005', label: '10005 苗縣' },
-  { value: '10006', label: '10006 中縣' },
-  { value: '10007', label: '10007 彰縣' },
-  { value: '10008', label: '10008 投縣' },
-  { value: '10009', label: '10009 雲縣' },
-  { value: '10010', label: '10010 嘉縣' },
-  { value: '10011', label: '10011 南縣' },
-  { value: '10012', label: '10012 高縣' },
-  { value: '10013', label: '10013 屏縣' },
-  { value: '10014', label: '10014 東縣' },
-  { value: '10015', label: '10015 花縣' },
-  { value: '10016', label: '10016 澎縣' },
-  { value: '10017', label: '10017 基市' },
-  { value: '10018', label: '10018 竹市' },
-  { value: '10020', label: '10020 嘉市' },
-  { value: '09007', label: '09007 連江' },
-  { value: '09020', label: '09020 金門' },
-  { value: '63000', label: '63000 北市' },
-  { value: '64000', label: '64000 高市' },
-  { value: '65000', label: '65000 新北市' },
-  { value: '66000', label: '66000 中市' },
-  { value: '67000', label: '67000 南市' },
-  { value: '68000', label: '68000 桃市' },
+  { value: '10001', label: '北縣' },
+  { value: '10002', label: '宜縣' },
+  { value: '10003', label: '桃縣' },
+  { value: '10004', label: '竹縣' },
+  { value: '10005', label: '苗縣' },
+  { value: '10006', label: '中縣' },
+  { value: '10007', label: '彰縣' },
+  { value: '10008', label: '投縣' },
+  { value: '10009', label: '雲縣' },
+  { value: '10010', label: '嘉縣' },
+  { value: '10011', label: '南縣' },
+  { value: '10012', label: '高縣' },
+  { value: '10013', label: '屏縣' },
+  { value: '10014', label: '東縣' },
+  { value: '10015', label: '花縣' },
+  { value: '10016', label: '澎縣' },
+  { value: '10017', label: '基市' },
+  { value: '10018', label: '竹市' },
+  { value: '10020', label: '嘉市' },
+  { value: '09007', label: '連江' },
+  { value: '09020', label: '金門' },
+  { value: '63000', label: '北市' },
+  { value: '64000', label: '高市' },
+  { value: '65000', label: '新北市' },
+  { value: '66000', label: '中市' },
+  { value: '67000', label: '南市' },
+  { value: '68000', label: '桃市' },
 ]
 
 const applyCodeOptions = [
-  { value: '1', label: '1 初發' },
-  { value: '2', label: '2 補發' },
-  { value: '3', label: '3 換發' },
+  { value: '1', label: '初發' },
+  { value: '2', label: '補發' },
+  { value: '3', label: '換發' },
 ]
 
 // 銀行代碼列表
@@ -2030,40 +1965,10 @@ const prefillFormData = () => {
     profileForm.value.idCardBackUrl = userStore.userData.id_card_back_img || ''
     profileForm.value.issueSiteId = userStore.userData.issue_site_id || ''
     profileForm.value.applyCode = userStore.userData.apply_code ? String(userStore.userData.apply_code) : ''
-    profileForm.value.applyDate = convertApplyYymmddToIso(userStore.userData.apply_yymmdd)
+    profileForm.value.applyDate = userStore.userData.apply_yymmdd || ''
   }
 }
 
-function convertApplyYymmddToIso(value: string | null | undefined): string {
-  if (!value) return ''
-  const trimmed = value.toString()
-  if (!/^\d{6,7}$/.test(trimmed)) {
-    return ''
-  }
-  const yearPart = trimmed.slice(0, trimmed.length - 4)
-  const month = trimmed.slice(-4, -2)
-  const day = trimmed.slice(-2)
-  const yearNumber = parseInt(yearPart, 10)
-  if (Number.isNaN(yearNumber)) {
-    return ''
-  }
-  const gregorianYear = yearNumber + 1911
-  return `${gregorianYear}-${month}-${day}`
-}
-
-function convertDateToApplyYymmdd(value: string | null | undefined): string {
-  if (!value) return ''
-  const parts = (value || '').split('-')
-  if (parts.length !== 3) {
-    return ''
-  }
-  const [year, month, day] = parts
-  const rocYear = Number(year) - 1911
-  if (Number.isNaN(rocYear)) {
-    return ''
-  }
-  return `${String(rocYear).padStart(3, '0')}${month}${day}`
-}
 
 // 獲取 USDT 錢包資料並預填表單
 const fetchAndPrefillUsdtData = async () => {
@@ -2323,6 +2228,12 @@ const handleIdentitySubmit = async () => {
   try {
     isSubmitting.value = true
 
+    const rocApplyDate = profileForm.value.applyDate.trim()
+    if (!/^\d{7}$/.test(rocApplyDate)) {
+      showMessage('請輸入民國發證日期（7 位數，例如 1140105）', false)
+      return
+    }
+
     const verificationData: UserVerificationRequest = {
       real_name: profileForm.value.realName,
       nick_name: profileForm.value.nickname,
@@ -2336,7 +2247,7 @@ const handleIdentitySubmit = async () => {
       password: profileForm.value.password,
       issue_site_id: profileForm.value.issueSiteId,
       apply_code: Number(profileForm.value.applyCode),
-      apply_yymmdd: convertDateToApplyYymmdd(profileForm.value.applyDate),
+      apply_yymmdd: rocApplyDate,
     }
 
     const response = await userVerification(verificationData)
