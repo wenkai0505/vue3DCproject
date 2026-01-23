@@ -143,6 +143,8 @@ import entryTask from '@/assets/images/entry_task.png'
 import entryTaskActive from '@/assets/images/entry_task_active.png'
 import entryShop from '@/assets/images/entry_shop.png'
 import entryShopActive from '@/assets/images/entry_shop_active.png'
+import entryInvite from '@/assets/images/entry_invite.png'
+import entryInviteActive from '@/assets/images/entry_invite_active.png'
 
 const router = useRouter()
 const route = useRoute()
@@ -207,6 +209,13 @@ const menuItems = [
     route: '/user-center/coupons',
     icon: entryShop,
     activeIcon: entryShopActive,
+  },
+  {
+    name: 'referral',
+    label: '推薦中心',
+    route: '/user-center/referral',
+    icon: entryInvite,
+    activeIcon: entryInviteActive,
   },
 ]
 

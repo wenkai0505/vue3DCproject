@@ -139,6 +139,7 @@ export interface UserFindData {
   last_login_at: string
   is_test: string
   remark: string | null
+  share_code: string | null
 }
 
 export interface UserFindResponse {
@@ -179,6 +180,7 @@ export interface UserData {
   is_test: number
   remark: string
   token: string
+  share_code?: string
 }
 
 export interface LoginResponse {
@@ -213,6 +215,31 @@ export interface RegisterRequest {
   phone_num: string
   verify_code: string
   share_code?: string
+}
+
+export interface ReferralListItem {
+  uid: number
+  account_name: string
+  level: number
+  parent_uid: number
+  parent_account_name: string
+  hierarchy_label: string
+  bet_amount: number
+  deposit_amount: number
+}
+
+export interface UserReferredListData {
+  total: number
+  page: number
+  limit: number
+  pages: number
+  list: ReferralListItem[]
+}
+
+export interface UserReferredListResponse {
+  status: number
+  desc: string
+  data: UserReferredListData
 }
 
 // 創建 axios 實例
@@ -356,6 +383,21 @@ export const getUserFind = (): Promise<UserFindResponse> => {
     params: {
       request: 'user_find',
     },
+  })
+}
+
+export const getUserReferredList = (
+  page: number,
+  limit: number,
+): Promise<UserReferredListResponse> => {
+  const params = {
+    request: 'user_referred_list',
+    page,
+    limit,
+  }
+
+  return frontendApi.get('/api.php', {
+    params,
   })
 }
 

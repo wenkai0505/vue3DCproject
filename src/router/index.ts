@@ -96,6 +96,12 @@ const router = createRouter({
           component: () => import('../views/CouponsView.vue'),
           meta: { requiresAuth: true },
         },
+        {
+          path: 'referral',
+          name: 'user-center-referral',
+          component: () => import('../views/ReferralCenterView.vue'),
+          meta: { requiresAuth: true },
+        },
       ],
     },
     // {

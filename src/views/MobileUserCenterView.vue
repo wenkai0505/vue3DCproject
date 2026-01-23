@@ -147,9 +147,8 @@ import entryWallet from '@/assets/images/entry_wallet.png'
 import entryGame from '@/assets/images/entry_game.png'
 import entryVip from '@/assets/images/entry_vip.png'
 import entryTask from '@/assets/images/entry_task.png'
-// import entryTaskActive from '@/assets/images/entry_task_active.png'
 import entryShop from '@/assets/images/entry_shop.png'
-// import entryShopActive from '@/assets/images/entry_shop_active.png'
+import entryInvite from '@/assets/images/entry_invite.png'
 
 const router = useRouter()
 const userStore = useUserStore()
@@ -203,6 +202,12 @@ const menuItems = [
     label: '優惠活動',
     route: '/user-center/coupons',
     icon: entryShop,
+  },
+  {
+    name: 'referral',
+    label: '推薦中心',
+    route: '/user-center/referral',
+    icon: entryInvite,
   },
 ]
 
