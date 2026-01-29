@@ -140,12 +140,26 @@ export interface UserFindData {
   is_test: string
   remark: string | null
   share_code: string | null
+  ibon_store_id?: string | null
 }
 
 export interface UserFindResponse {
   status: number
   desc: string
   data: UserFindData
+}
+
+export interface IbonStoreItem {
+  id: string
+  store: string
+  address: string
+  city: string
+}
+
+export interface SearchIbonStoreResponse {
+  status: number
+  desc: string
+  data: IbonStoreItem[]
 }
 
 // 用戶登入相關類型定義
@@ -181,6 +195,7 @@ export interface UserData {
   remark: string
   token: string
   share_code?: string
+  ibon_store_id?: string | null
 }
 
 export interface LoginResponse {
@@ -386,6 +401,23 @@ export const getUserFind = (): Promise<UserFindResponse> => {
   })
 }
 
+export const searchIbonStore = (options: { keyword?: string; id?: string }): Promise<SearchIbonStoreResponse> => {
+  const params: Record<string, string> = {
+    request: 'search_ibon_store',
+  }
+
+  if (options.keyword) {
+    params.keyword = options.keyword
+  }
+  if (options.id) {
+    params.id = options.id
+  }
+
+  return frontendApi.get('/api.php', {
+    params,
+  })
+}
+
 export const getUserReferredList = (
   page: number,
   limit: number,
@@ -553,6 +585,7 @@ export interface UserVerificationRequest {
   issue_site_id: string
   apply_code: number
   apply_yymmdd: string
+  ibon_store: string
 }
 
 export interface UserVerificationResponse {
@@ -594,6 +627,7 @@ export const userVerification = (
       issue_site_id: verificationData.issue_site_id,
       apply_code: verificationData.apply_code,
       apply_yymmdd: verificationData.apply_yymmdd,
+      ibon_store: verificationData.ibon_store,
     },
   })
 }
@@ -1267,6 +1301,51 @@ export const getSiteBanners = (): Promise<SiteBannerResponse> => {
   return frontendApi.get('/api.php', {
     params: {
       request: 'site_banner_get',
+    },
+  })
+}
+
+export type ActivityCampaignCycleType = 'daily' | 'weekly' | 'monthly' | ''
+
+export interface ActivityCampaign {
+  id: number
+  title: string
+  picture_pc?: string | null
+  picture_mobile?: string | null
+  content?: string | null
+  enabled: number
+  top: number
+  sort_index: number
+  cycle_type: ActivityCampaignCycleType
+}
+
+export interface ActivityCampaignListResponse {
+  status: number
+  desc: string
+  data: ActivityCampaign[]
+}
+
+export const getActivityCampaignList = (): Promise<ActivityCampaignListResponse> => {
+  return frontendApi.get('/api.php', {
+    params: {
+      request: 'activity_campaign_list',
+    },
+  })
+}
+
+export interface ActivityCampaignDetailResponse {
+  status: number
+  desc: string
+  data: ActivityCampaign
+}
+
+export const getActivityCampaignDetail = (
+  id: number,
+): Promise<ActivityCampaignDetailResponse> => {
+  return frontendApi.get('/api.php', {
+    params: {
+      request: 'activity_campaign_detail',
+      id,
     },
   })
 }

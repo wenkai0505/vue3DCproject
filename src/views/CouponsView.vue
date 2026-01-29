@@ -1,187 +1,184 @@
 <template>
-  <div class="about">
+  <div class="coupons-view">
     <MobilePageHeader title="優惠活動" />
-    <div class="pc">
-      <img
-        src="@/assets/images/pc_coupon_banner_1.jpg"
-        alt="coupons"
-        class="w-full rounded-lg mb-4 cursor-pointer"
-        @click="openDialog(1)"
-      />
-      <img
-        src="@/assets/images/pc_coupon_banner_2.jpg"
-        alt="coupons"
-        class="w-full rounded-lg mb-4 cursor-pointer"
-        @click="openDialog(2)"
-      />
-      <img
-        src="@/assets/images/pc_coupon_banner_3.jpg"
-        alt="coupons"
-        class="w-full rounded-lg mb-4 cursor-pointer"
-        @click="openDialog(3)"
-      />
-    </div>
-    <div class="mobile p-4">
-      <img
-        src="@/assets/images/mobile_coupon_banner_1.jpg"
-        alt="coupons"
-        class="w-full rounded-lg mb-4 cursor-pointer"
-        @click="openDialog(1)"
-      />
-      <img
-        src="@/assets/images/mobile_coupon_banner_2.jpg"
-        alt="coupons"
-        class="w-full rounded-lg mb-4 cursor-pointer"
-        @click="openDialog(2)"
-      />
-      <img
-        src="@/assets/images/mobile_coupon_banner_3.jpg"
-        alt="coupons"
-        class="w-full rounded-lg mb-4 cursor-pointer"
-        @click="openDialog(3)"
-      />
-    </div>
-
-    <!-- Dialog Modal -->
-    <Teleport to="body">
-      <div
-        v-if="isDialogOpen"
-        class="coupon-dialog-overlay fixed inset-0 z-50 flex items-center justify-center p-4"
-        @click="closeDialog"
-      >
-        <div
-          class="coupon-dialog-content bg-transparent max-w-4xl w-full max-h-[75vh] overflow-hidden flex flex-col relative"
-          @click.stop
-        >
-          <!-- 關閉按鈕 -->
-          <button
-            @click="closeDialog"
-            class="absolute top-2 right-0 text-white hover:text-gray-200 transition-colors z-10 bg-black/50 rounded-full p-2"
-          >
-            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M6 18L18 6M6 6l12 12"
-              />
-            </svg>
-          </button>
-
-          <!-- 圖片內容區域 -->
-          <div class="coupon-dialog-scroll overflow-y-auto flex-1">
-            <img
-              :src="getDialogImage(currentDialogIndex)"
-              :alt="`dialog-${currentDialogIndex}`"
-              class="w-full"
-            />
-          </div>
-        </div>
+    <div class="coupons-content">
+      <div v-if="loading" class="state-placeholder">
+        <n-spin size="large" />
+        <p class="state-text">載入中...</p>
       </div>
-    </Teleport>
+      <div v-else-if="errorMessage" class="state-placeholder">
+        <p class="state-text">{{ errorMessage }}</p>
+      </div>
+      <div v-else-if="campaigns.length === 0" class="state-placeholder">
+        <p class="state-text">目前尚無活動內容，敬請期待。</p>
+      </div>
+      <div v-else class="campaign-grid">
+        <button
+          v-for="campaign in campaigns"
+          :key="campaign.id"
+          class="campaign-card"
+          type="button"
+          @click="viewDetail(campaign.id)"
+        >
+          <span class="view-mask">查看詳情</span>
+          <img
+            v-if="getCampaignImage(campaign)"
+            :src="getCampaignImage(campaign)"
+            :alt="campaign.title"
+            loading="lazy"
+            draggable="false"
+          />
+        </button>
+      </div>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import MobilePageHeader from '@/components/MobilePageHeader.vue'
+import { type ActivityCampaign, getActivityCampaignList } from '@/lib/frontend_api'
+import { NSpin } from 'naive-ui'
 
-const isDialogOpen = ref(false)
-const currentDialogIndex = ref(1)
+const router = useRouter()
+const campaigns = ref<ActivityCampaign[]>([])
+const loading = ref(true)
+const errorMessage = ref('')
+const isMobile = ref(window.innerWidth <= 768)
 
-const openDialog = (index: number) => {
-  currentDialogIndex.value = index
-  isDialogOpen.value = true
-  // 禁用 body 滾動
-  document.body.style.overflow = 'hidden'
+const updateViewport = () => {
+  isMobile.value = window.innerWidth <= 768
 }
 
-const closeDialog = () => {
-  isDialogOpen.value = false
-  // 啟用 body 滾動
-  document.body.style.overflow = ''
+const fetchCampaigns = async () => {
+  loading.value = true
+  errorMessage.value = ''
+
+  try {
+    const response = await getActivityCampaignList()
+    if (response.status === 0) {
+      campaigns.value = response.data || []
+    } else {
+      errorMessage.value = response.desc || '取得活動列表失敗'
+    }
+  } catch (error) {
+    console.error('fetch campaigns', error)
+    errorMessage.value = '網路異常，請稍後再試'
+  } finally {
+    loading.value = false
+  }
 }
 
-const getDialogImage = (index: number) => {
-  const isMobile = window.innerWidth <= 768
-  const device = isMobile ? 'mobile' : 'pc'
-  return new URL(`../assets/images/${device}_coupon_dialog_${index}.jpg`, import.meta.url).href
+const getCampaignImage = (campaign: ActivityCampaign) => {
+  const fallback = campaign.picture_pc || campaign.picture_mobile || ''
+  if (!fallback) {
+    return ''
+  }
+
+  if (isMobile.value) {
+    return campaign.picture_mobile || fallback
+  }
+  return campaign.picture_pc || fallback
+}
+
+const viewDetail = (id: number) => {
+  router.push(`/user-center/activity/${id}`)
 }
 
 onMounted(() => {
-  console.log('CouponsView')
+  fetchCampaigns()
+  window.addEventListener('resize', updateViewport)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', updateViewport)
 })
 </script>
 
 <style scoped>
-@media (min-width: 1024px) {
-  .pc {
-    display: block;
-  }
-  .mobile {
-    display: none;
-  }
+.coupons-view {
+  min-height: 100vh;
+  background: #071025;
 }
+
+.coupons-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.state-placeholder {
+  height: calc(100vh - 120px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #b2b7c9;
+  gap: 12px;
+}
+
+.state-text {
+  font-size: 16px;
+}
+
+.campaign-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+  margin-bottom: 36px;
+}
+
+.campaign-card {
+  border: none;
+  border-radius: 16px;
+  overflow: hidden;
+  padding: 0;
+  position: relative;
+  cursor: pointer;
+  background: transparent;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.campaign-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+}
+
+.campaign-card img {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  display: block;
+  border-radius: 16px;
+}
+
+.view-mask {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 500;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0.7) 100%);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.campaign-card:hover .view-mask {
+  opacity: 1;
+}
+
 @media (max-width: 768px) {
-  .pc {
-    display: none;
+  .coupons-content {
+    padding: 0 12px 24px;
   }
-  .mobile {
-    display: block;
-  }
-}
 
-/* Dialog Styles */
-.coupon-dialog-overlay {
-  background-color: rgba(0, 0, 0, 0.8);
-  backdrop-filter: blur(2px);
-  animation: fadeIn 0.3s ease-out;
-}
-
-.coupon-dialog-content {
-  animation: slideUp 0.3s ease-out;
-}
-
-.coupon-dialog-scroll {
-  /* 自定義滾動條樣式 */
-  scrollbar-width: thin;
-}
-
-.coupon-dialog-scroll::-webkit-scrollbar {
-  width: 8px;
-}
-
-.coupon-dialog-scroll::-webkit-scrollbar-track {
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 4px;
-}
-
-.coupon-dialog-scroll::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.3);
-  border-radius: 4px;
-}
-
-.coupon-dialog-scroll::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.5);
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes slideUp {
-  from {
-    transform: translateY(30px);
-    opacity: 0;
-  }
-  to {
-    transform: translateY(0);
-    opacity: 1;
+  .campaign-card img {
+    height: 180px;
   }
 }
 </style>

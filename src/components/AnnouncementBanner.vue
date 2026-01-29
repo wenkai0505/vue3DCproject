@@ -18,11 +18,21 @@
       >
         最新公告:
       </span>
-      <div
-        class="announce_container text-black font-normal text-[15px] md:text-[15px] w-full overflow-hidden"
-      >
-        <div class="announce_content whitespace-nowrap animate-marquee">
-          {{ currentAnnouncement?.title || '暫無公告' }}
+      <div class="announce_container text-black font-normal text-[15px] md:text-[15px] w-full overflow-hidden">
+        <div
+          class="announce_content whitespace-nowrap animate-marquee"
+          aria-label="公告輪播"
+        >
+          <span
+            v-for="(announcement, index) in announcements"
+            :key="announcement.id ?? index"
+            class="announce_title"
+            :class="{ active: index === activeIndex }"
+            @click="handleAnnouncementClick(announcement, index)"
+          >
+            {{ announcement.title }}
+          </span>
+          <span v-if="announcements.length === 0" class="announce_title">暫無公告</span>
         </div>
       </div>
     </div>
@@ -30,13 +40,33 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, onBeforeUnmount } from 'vue'
 import { getFrontendAnnouncements, type FrontendAnnouncement } from '@/lib/frontend_api'
 
 // 響應式數據
 const announcements = ref<FrontendAnnouncement[]>([])
-const currentAnnouncement = ref<FrontendAnnouncement | null>(null)
+const activeIndex = ref(0)
+const rotationInterval = ref<ReturnType<typeof setInterval> | null>(null)
 const loading = ref(false)
+
+const emit = defineEmits<{
+  (e: 'open-announcement', announcement: FrontendAnnouncement | null): void
+}>()
+
+const startRotation = () => {
+  stopRotation()
+  if (announcements.value.length <= 1) return
+  rotationInterval.value = setInterval(() => {
+    activeIndex.value = (activeIndex.value + 1) % announcements.value.length
+  }, 4000)
+}
+
+const stopRotation = () => {
+  if (rotationInterval.value !== null) {
+    clearInterval(rotationInterval.value)
+    rotationInterval.value = null
+  }
+}
 
 // 獲取公告數據
 const fetchAnnouncements = async () => {
@@ -46,12 +76,16 @@ const fetchAnnouncements = async () => {
 
     if (response.status === 0 && response.data) {
       announcements.value = response.data
-      // 顯示第一個公告，如果有的話
-      currentAnnouncement.value = response.data.length > 0 ? response.data[0] : null
+      activeIndex.value = 0
+      startRotation()
+    } else {
+      announcements.value = []
+      stopRotation()
     }
   } catch (error) {
     console.error('獲取公告失敗:', error)
-    currentAnnouncement.value = null
+    announcements.value = []
+    stopRotation()
   } finally {
     loading.value = false
   }
@@ -61,6 +95,15 @@ const fetchAnnouncements = async () => {
 onMounted(() => {
   fetchAnnouncements()
 })
+
+onBeforeUnmount(() => {
+  stopRotation()
+})
+
+const handleAnnouncementClick = (announcement: FrontendAnnouncement, index: number) => {
+  activeIndex.value = index
+  emit('open-announcement', announcement)
+}
 </script>
 
 <style scoped>
@@ -79,5 +122,21 @@ onMounted(() => {
 
 .announce_container:hover .animate-marquee {
   animation-play-state: paused;
+}
+
+.announce_content {
+  display: inline-flex;
+  align-items: center;
+  gap: 2rem;
+}
+
+.announce_title {
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.2s;
+}
+
+.announce_title.active {
+  font-weight: 700;
 }
 </style>

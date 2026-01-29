@@ -121,6 +121,7 @@ export const useUserStore = defineStore(
         userData.value.updated_at = findData.updated_at
         userData.value.is_test = parseInt(findData.is_test)
         userData.value.remark = findData.remark || ''
+        userData.value.ibon_store_id = findData.ibon_store_id || ''
         userData.value.share_code = findData.share_code || ''
         // 如果 UserData 有 register_time 欄位，設置它
         if ('register_time' in userData.value) {

@@ -1,28 +1,176 @@
 <template>
   <div class="home">
     <BannerCarousel />
-    <AnnouncementBanner />
+    <AnnouncementBanner @open-announcement="openAnnouncementModal" />
     <MobileMember />
     <HomeGames />
     <Footer />
+    <div v-if="showAnnouncementModal" class="announcement-modal-overlay">
+      <div class="announcement-modal">
+        <div class="modal-header">
+          <h3>最新公告</h3>
+          <button class="close-btn" @click="handleCloseAnnouncementModal">×</button>
+        </div>
+        <div class="modal-tabs">
+          <button
+            v-for="tab in announcementTabs"
+            :key="tab.key"
+            :class="['tab-btn', activeAnnouncementTab === tab.key ? 'active' : '']"
+            @click="setAnnouncementTab(tab.key)"
+          >
+            {{ tab.label }}
+          </button>
+        </div>
+        <div class="modal-body">
+          <div v-if="selectedAnnouncement">
+            <div class="announcement-card announcement-card--detail">
+              <div class="card-title">{{ selectedAnnouncement.title }}</div>
+              <div class="card-meta">
+                {{ formatDate(selectedAnnouncement.created_at) }} ·
+                {{ getAnnouncementCategoryLabel(selectedAnnouncement.category) }}
+              </div>
+              <p class="card-content" v-html="selectedAnnouncement.content"></p>
+            </div>
+          </div>
+          <div v-else>
+            <div v-if="loadingAnnouncements" class="modal-loading">載入中...</div>
+            <div v-else-if="announcementError" class="modal-error">{{ announcementError }}</div>
+            <div v-else-if="filteredAnnouncements.length === 0" class="modal-empty">暫無公告</div>
+            <div v-else class="announcement-list">
+              <div
+                v-for="announcement in filteredAnnouncements"
+                :key="announcement.id"
+                class="announcement-card"
+              >
+                <div class="card-title">{{ announcement.title }}</div>
+                <div class="card-meta">
+                  {{ formatDate(announcement.created_at) }} ·
+                  {{ getAnnouncementCategoryLabel(announcement.category) }}
+                </div>
+                <p class="card-content" v-html="announcement.content"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <label class="dont-show">
+            <input type="checkbox" v-model="dontShowToday" />
+            今日不再顯示
+          </label>
+          <button class="confirm-btn" @click="handleCloseAnnouncementModal">關閉</button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
+import { ref, computed, onMounted } from 'vue'
 import AnnouncementBanner from '@/components/AnnouncementBanner.vue'
 import HomeGames from '@/components/HomeGames.vue'
 import MobileMember from '@/components/MobileMember.vue'
 import Footer from '@/components/Footer.vue'
 import BannerCarousel from '@/components/BannerCarousel.vue'
-import { onMounted } from 'vue'
+import { getFrontendAnnouncements, type FrontendAnnouncement } from '@/lib/frontend_api'
+
+const announcementTabs = [
+  { key: 'all', label: '全部公告' },
+  { key: 'web', label: '網站公告', category: 1 },
+  { key: 'game', label: '遊戲維護', category: 2 },
+  { key: 'bank', label: '銀行維護', category: 3 },
+]
+
+const activeAnnouncementTab = ref('all')
+const announcements = ref<FrontendAnnouncement[]>([])
+const loadingAnnouncements = ref(false)
+const announcementError = ref('')
+const showAnnouncementModal = ref(false)
+const dontShowToday = ref(false)
+const announcementModalKey = 'homeAnnouncementModalClosedDate'
+const selectedAnnouncement = ref<FrontendAnnouncement | null>(null)
+
+const categoryLabels: Record<number, string> = {
+  1: '網站公告',
+  2: '遊戲維護',
+  3: '銀行維護',
+}
+
+const filteredAnnouncements = computed(() => {
+  if (activeAnnouncementTab.value === 'all') {
+    return announcements.value
+  }
+  const tab = announcementTabs.find((item) => item.key === activeAnnouncementTab.value)
+  if (tab?.category) {
+    return announcements.value.filter((announcement) => Number(announcement.category) === Number(tab.category))
+  }
+  return announcements.value
+})
+
+const formatDate = (dateString: string) => {
+  const date = new Date(dateString)
+  return date.toLocaleDateString('zh-TW', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  })
+}
+
+const getAnnouncementCategoryLabel = (category: number) => categoryLabels[category] || '其他公告'
+
+const fetchAnnouncements = async () => {
+  loadingAnnouncements.value = true
+  announcementError.value = ''
+  try {
+    const response = await getFrontendAnnouncements()
+    if (response.status === 0 && response.data) {
+      announcements.value = response.data.map((announcement) => ({
+        ...announcement,
+        category: typeof announcement.category === 'string' ? Number(announcement.category) : announcement.category,
+      }))
+    } else {
+      announcementError.value = response.desc || '獲取公告失敗'
+    }
+  } catch (error) {
+    console.error('公告載入失敗：', error)
+    announcementError.value = '網路錯誤，請稍後再試'
+  } finally {
+    loadingAnnouncements.value = false
+  }
+}
+
+const setAnnouncementTab = (key: string) => {
+  activeAnnouncementTab.value = key
+}
+
+const todayString = () => new Date().toISOString().split('T')[0]
+
+const handleCloseAnnouncementModal = () => {
+  if (dontShowToday.value) {
+    localStorage.setItem(announcementModalKey, todayString())
+  }
+  showAnnouncementModal.value = false
+  selectedAnnouncement.value = null
+}
 
 onMounted(() => {
-  console.log('HomeView')
+  const dismissedDate = localStorage.getItem(announcementModalKey)
+  if (dismissedDate !== todayString()) {
+    selectedAnnouncement.value = null
+    showAnnouncementModal.value = true
+    fetchAnnouncements()
+  }
 })
+
+const openAnnouncementModal = (announcement: FrontendAnnouncement | null) => {
+  selectedAnnouncement.value = announcement
+  showAnnouncementModal.value = true
+  if (announcements.value.length === 0 && !loadingAnnouncements.value) {
+    fetchAnnouncements()
+  }
+}
 </script>
 
 <style scoped>
-/* 首頁整體樣式 */
 .home {
   min-height: 100vh;
   background-color: #f5f5f5;
@@ -30,7 +178,6 @@ onMounted(() => {
   background-repeat: repeat;
 }
 
-/* 手機版樣式調整 */
 @media (max-width: 768px) {
   .home {
     padding: 0;
@@ -38,5 +185,158 @@ onMounted(() => {
     background-image: url('@/assets/images/home_bg_mobile.png');
     background-size: contain;
   }
+}
+
+.announcement-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+  padding: 1.5rem;
+}
+
+.announcement-modal {
+  width: min(600px, 100%);
+  background: #0f1724;
+  border-radius: 12px;
+  border: 1px solid #d3cda8;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-header {
+  padding: 1rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(211, 205, 168, 0.3);
+}
+
+.modal-header h3 {
+  margin: 0;
+  color: #fff;
+  font-size: 1.1rem;
+}
+
+.close-btn {
+  background: transparent;
+  border: none;
+  color: #fff;
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+
+.modal-tabs {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.75rem 1.5rem;
+  overflow-x: auto;
+}
+
+.tab-btn {
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+  transition: border 0.2s, background 0.2s;
+}
+
+.tab-btn.active {
+  border-color: #d3cda8;
+  background: #d3cda8;
+  color: #000;
+}
+
+.modal-body {
+  padding: 1rem 1.5rem;
+  min-height: 180px;
+}
+
+.modal-loading,
+.modal-error,
+.modal-empty {
+  color: #d3cda8;
+  text-align: center;
+}
+
+.announcement-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.announcement-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.announcement-list::-webkit-scrollbar-thumb {
+  background: rgba(211, 205, 168, 0.4);
+  border-radius: 999px;
+}
+
+.announcement-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.announcement-card {
+  border: 1px solid rgba(211, 205, 168, 0.3);
+  border-radius: 10px;
+  padding: 1rem;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.card-title {
+  color: #fff;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.card-meta {
+  color: #9ca3af;
+  font-size: 0.85rem;
+  margin-bottom: 0.5rem;
+}
+
+.card-content {
+  color: #d3cda8;
+  font-size: 0.9rem;
+}
+
+.modal-footer {
+  padding: 1rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid rgba(211, 205, 168, 0.3);
+}
+
+.dont-show {
+  color: #d3cda8;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.confirm-btn {
+  background: #d3cda8;
+  color: #000;
+  padding: 0.4rem 1.2rem;
+  border: none;
+  border-radius: 999px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.confirm-btn:hover {
+  background: #ffa200;
 }
 </style>

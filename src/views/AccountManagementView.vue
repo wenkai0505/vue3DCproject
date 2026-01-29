@@ -319,6 +319,68 @@
             </div>
           </div>
 
+          <div class="px-4 md:px-0 mb-6">
+            <div class="bg-[rgba(38,48,66,0.4)] rounded-lg p-4 border border-[#DBB275] space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-[#FFD084] text-[12px] font-medium">超商綁定</span>
+                <span
+                  class="text-[12px]"
+                  :class="{
+                    'text-[#D3CDA8]': isIbonStoreBound,
+                    'text-[#A8A8A8]': !isIbonStoreBound,
+                  }"
+                >
+                  {{ isIbonStoreBound ? '已綁定' : '尚未綁定' }}
+                </span>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <input
+                  :value="isIbonStoreBound ? boundStoreDisplay : ibonStoreKeyword"
+                  type="text"
+                  class="flex-1 px-3 py-2 bg-[#263042] border border-[#DBB275] rounded-lg text-[#DBB275] placeholder-[#999] focus:border-[#D3CDA8] focus:outline-none transition-colors"
+                  :placeholder="isIbonStoreBound ? '已綁定店家，無法修改' : '請輸入地址或門市名稱搜尋'"
+                  :readonly="isIbonStoreBound"
+                  @input="handleIbonKeywordInput"
+                />
+                <button
+                  type="button"
+                  class="px-3 py-2 bg-[#D3CDA8] text-black rounded-lg text-[14px] font-medium hover:bg-[#FFA200] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  @click="handleSearchIbonStore()"
+                  :disabled="isIbonStoreBound || isSearchingIbonStore"
+                >
+                  {{ isSearchingIbonStore ? '搜尋中...' : '查詢' }}
+                </button>
+              </div>
+
+              <p class="text-white text-[14px] font-semibold">{{ selectedIbonStoreLabel }}</p>
+              <p v-if="profileForm.ibonStoreAddress" class="text-[#A8A8A8] text-[12px]">{{ profileForm.ibonStoreAddress }}</p>
+
+              <div v-if="!isIbonStoreBound">
+                <div v-if="ibonStoreResults.length" class="space-y-2">
+                  <button
+                    v-for="store in ibonStoreResults"
+                    :key="store.id"
+                    type="button"
+                    @click="handleSelectIbonStore(store)"
+                    class="w-full text-left rounded-lg border px-4 py-3 transition-colors bg-[#111a2b] hover:border-[#D3CDA8]"
+                    :class="profileForm.ibonStoreId === store.id ? 'border-[#D3CDA8]' : 'border-[#394665]'"
+                  >
+                    <div class="text-[#FFD084] font-medium text-[14px]">{{ store.store }}</div>
+                    <div class="text-[#A8A8A8] text-[12px]">{{ store.city }} · {{ store.address }}</div>
+                    <div class="text-[#A8A8A8] text-[12px]">店號：{{ store.id }}</div>
+                  </button>
+                </div>
+
+                <div v-else class="text-[#A8A8A8] text-[12px]">
+                  <span v-if="isSearchingIbonStore">搜尋中...</span>
+                  <span v-else-if="ibonStoreSearchMessage">{{ ibonStoreSearchMessage }}</span>
+                  <span v-else>輸入地址或店名後即可取得可選超商</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <div class="mb-4">
             <!-- 桌面版 -->
             <div
@@ -1688,6 +1750,7 @@ import {
   createUsdtWallet,
   getUsdtWalletList,
   getUserFind,
+  searchIbonStore,
   updatePassword,
   type UserVerificationRequest,
   type BankAccountCreateRequest,
@@ -1697,6 +1760,7 @@ import {
   type UpdatePasswordRequest,
   type BankCode,
   type BankBranch,
+  type IbonStoreItem,
 } from '@/lib/frontend_api'
 import { useUserStore } from '@/stores/user'
 import { push } from 'notivue'
@@ -1728,7 +1792,12 @@ const profileForm = ref({
   issueSiteId: '',
   applyCode: '',
   applyDate: '',
+  ibonStoreId: '',
+  ibonStoreName: '',
+  ibonStoreAddress: '',
 })
+
+const boundIbonStore = ref<IbonStoreItem | null>(null)
 
 const issueSiteOptions = [
   { value: '10001', label: '北縣' },
@@ -1765,6 +1834,139 @@ const applyCodeOptions = [
   { value: '2', label: '補發' },
   { value: '3', label: '換發' },
 ]
+
+// ibon_store 搜尋狀態
+const ibonStoreKeyword = ref('')
+const ibonStoreResults = ref<IbonStoreItem[]>([])
+const isSearchingIbonStore = ref(false)
+const ibonStoreSearchMessage = ref('')
+const lastSearchTime = ref(0)
+const MIN_SEARCH_INTERVAL_MS = 900
+const isIbonStoreBound = computed(() => !!profileForm.value.ibonStoreId)
+
+const selectedIbonStoreLabel = computed(() => {
+  if (profileForm.value.ibonStoreName && profileForm.value.ibonStoreId) {
+    return `${profileForm.value.ibonStoreName}（${profileForm.value.ibonStoreId}）`
+  }
+  if (profileForm.value.ibonStoreId) {
+    return `店號：${profileForm.value.ibonStoreId}`
+  }
+  return '尚未選擇超商'
+})
+
+const boundStoreDisplay = computed(() => {
+  if (!boundIbonStore.value) return ''
+  return `${boundIbonStore.value.city}${boundIbonStore.value.store}`
+})
+
+const applyIbonStoreToForm = (store: IbonStoreItem | null) => {
+  if (store) {
+    profileForm.value.ibonStoreId = store.id
+    profileForm.value.ibonStoreName = store.store
+    profileForm.value.ibonStoreAddress = `${store.city} ${store.address}`
+    ibonStoreKeyword.value = store.store
+    boundIbonStore.value = store
+  } else {
+    profileForm.value.ibonStoreId = ''
+    profileForm.value.ibonStoreName = ''
+    profileForm.value.ibonStoreAddress = ''
+    ibonStoreKeyword.value = ''
+    boundIbonStore.value = null
+  }
+}
+
+let ibonStoreSearchDebounce: ReturnType<typeof setTimeout> | null = null
+
+const handleIbonKeywordInput = (event: Event) => {
+  if (isIbonStoreBound.value) return
+  const target = event.target as HTMLInputElement
+  ibonStoreKeyword.value = target.value
+}
+
+const handleSearchIbonStore = async (keywordOverride?: string) => {
+  if (boundIbonStore.value) {
+    return
+  }
+
+  const keyword = (keywordOverride ?? ibonStoreKeyword.value).trim()
+  if (!keyword) {
+    ibonStoreResults.value = []
+    ibonStoreSearchMessage.value = ''
+    return
+  }
+
+  const now = Date.now()
+  if (now - lastSearchTime.value < MIN_SEARCH_INTERVAL_MS) {
+    ibonStoreSearchMessage.value = '操作過於頻繁，請稍後再試'
+    return
+  }
+
+  lastSearchTime.value = now
+  isSearchingIbonStore.value = true
+  ibonStoreResults.value = []
+  ibonStoreSearchMessage.value = ''
+
+    try {
+      const response = await searchIbonStore({ keyword })
+      if (response.status === 0 && response.data && response.data.length > 0) {
+        ibonStoreResults.value = response.data
+      } else {
+        if (response.status === 0 && response.data && response.data.length === 0) {
+          ibonStoreSearchMessage.value = '未找到店家'
+        } else {
+          ibonStoreSearchMessage.value = response.desc || '查無符合的超商'
+        }
+      }
+    } catch (error) {
+    console.error('ibon store search error:', error)
+    showMessage('搜尋超商失敗，請稍後再試', false)
+  } finally {
+    isSearchingIbonStore.value = false
+  }
+}
+
+const handleSelectIbonStore = (store: IbonStoreItem) => {
+  applyIbonStoreToForm(store)
+  ibonStoreResults.value = []
+  ibonStoreSearchMessage.value = ''
+}
+
+const loadBoundIbonStore = async (storeId?: string) => {
+  if (!storeId) {
+    applyIbonStoreToForm(null)
+    return
+  }
+
+  try {
+    const response = await searchIbonStore({ id: storeId })
+    if (response.status === 0 && response.data && response.data.length > 0) {
+      applyIbonStoreToForm(response.data[0])
+    } else {
+      applyIbonStoreToForm(null)
+    }
+  } catch (error) {
+    console.error('ibon store lookup error:', error)
+    applyIbonStoreToForm(null)
+  }
+}
+
+watch(
+  () => ibonStoreKeyword.value,
+  (keyword) => {
+    if (isIbonStoreBound.value) return
+    if (ibonStoreSearchDebounce) clearTimeout(ibonStoreSearchDebounce)
+
+    if (!keyword.trim()) {
+      ibonStoreResults.value = []
+      ibonStoreSearchMessage.value = ''
+      return
+    }
+
+    ibonStoreSearchDebounce = setTimeout(() => {
+      handleSearchIbonStore(keyword)
+    }, 400)
+  },
+)
 
 // 銀行代碼列表
 const bankCodeList = ref<Record<string, BankCode>>({})
@@ -1966,6 +2168,12 @@ const prefillFormData = () => {
     profileForm.value.issueSiteId = userStore.userData.issue_site_id || ''
     profileForm.value.applyCode = userStore.userData.apply_code ? String(userStore.userData.apply_code) : ''
     profileForm.value.applyDate = userStore.userData.apply_yymmdd || ''
+    const boundId = userStore.userData.ibon_store_id || ''
+    if (boundId) {
+      loadBoundIbonStore(boundId)
+    } else {
+      applyIbonStoreToForm(null)
+    }
   }
 }
 
@@ -2248,6 +2456,7 @@ const handleIdentitySubmit = async () => {
       issue_site_id: profileForm.value.issueSiteId,
       apply_code: Number(profileForm.value.applyCode),
       apply_yymmdd: rocApplyDate,
+      ibon_store: profileForm.value.ibonStoreId,
     }
 
     const response = await userVerification(verificationData)
