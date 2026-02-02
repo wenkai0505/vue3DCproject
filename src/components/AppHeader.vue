@@ -379,7 +379,7 @@ const refreshUserData = async () => {
   }, 500)
 }
 
-// 監聽登入狀態變化
+// 監聯登入狀態變化
 watch(
   () => userStore.isLoggedIn,
   (isLoggedIn) => {
@@ -389,6 +389,19 @@ watch(
     }
   },
   { immediate: true },
+)
+
+// 監聽 token 過期等情況觸發的登入彈窗
+watch(
+  () => userStore.shouldShowAuthModal,
+  (shouldShow) => {
+    if (shouldShow) {
+      authModalTab.value = userStore.authModalDefaultTab
+      isAuthModalVisible.value = true
+      // 重置觸發狀態
+      userStore.resetAuthModalTrigger()
+    }
+  },
 )
 
 // 處理來自 MobileMember 的事件

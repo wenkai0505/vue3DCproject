@@ -2,7 +2,7 @@
   <div
     class="quick-entry"
     ref="quickEntryRef"
-    :class="{ dragging: isDragging }"
+    :class="{ dragging: isDragging, collapsed: isCollapsed }"
     :style="{
       right: position.right,
       top: position.top,
@@ -13,14 +13,31 @@
     @mousedown="startDrag"
     @touchstart="startDrag"
   >
-    <div
-      class="quick-item"
-      v-for="item in quickActions"
-      v-show="!item.need_login || (item.need_login && userStore.isLoggedIn)"
-      :key="item.type"
-      @click="handleQuickAction(item.type)"
-    >
-      <img :src="item.img" :alt="item.title" />
+    <div class="quick-entry-inner">
+      <div
+        class="quick-entry-items"
+        :class="{ collapsed: isCollapsed }"
+      >
+        <div
+          class="quick-item"
+          v-for="item in quickActions"
+          v-show="!item.need_login || (item.need_login && userStore.isLoggedIn)"
+          :key="item.type"
+          @click="handleQuickAction(item.type)"
+        >
+          <img :src="item.img" :alt="item.title" />
+        </div>
+      </div>
+      <div
+        class="quick-entry-toggle"
+        :class="{ collapsed: isCollapsed }"
+        @mousedown.stop
+        @touchstart.stop
+        @click.stop="toggleCollapse"
+        :title="isCollapsed ? '展開' : '收合'"
+      >
+        <span class="toggle-arrow">{{ isCollapsed ? '‹' : '›' }}</span>
+      </div>
     </div>
     <!-- <div class="quick-item" @click="handleQuickAction('customer')">
       <img src="@/assets/images/quick_customer.png" alt="客服" />
@@ -80,6 +97,12 @@ const isMouseDown = ref(false)
 const dragStartPos = reactive({ x: 0, y: 0 })
 const elementStartPos = reactive({ x: 0, y: 0 })
 const dragThreshold = 5 // 移動超過 5px 才視為拖拽
+
+// 收合狀態
+const isCollapsed = ref(false)
+const toggleCollapse = () => {
+  isCollapsed.value = !isCollapsed.value
+}
 
 // 位置狀態
 const position = reactive({
@@ -241,12 +264,72 @@ onUnmounted(() => {
   top: 50%;
   transform: translateY(-50%);
   z-index: 1000;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
   cursor: move;
   user-select: none;
   transition: box-shadow 0.3s ease;
+}
+
+.quick-entry-inner {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  border-radius: 24px 0 0 24px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px rgba(219, 178, 117, 0.2);
+}
+
+.quick-entry:hover .quick-entry-inner {
+  box-shadow: 0 0 10px rgba(219, 178, 117, 0.3);
+}
+
+.quick-entry.dragging .quick-entry-inner {
+  box-shadow: 0 0 20px rgba(219, 178, 117, 0.5);
+}
+
+.quick-entry-items {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 4px 0 4px 4px;
+  max-width: 400px;
+  transition: max-width 0.3s ease, opacity 0.25s ease, padding 0.3s ease;
+}
+
+.quick-entry-items.collapsed {
+  max-width: 0;
+  padding-left: 0;
+  padding-right: 0;
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.quick-entry-toggle {
+  width: 24px;
+  min-width: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(219, 178, 117, 0.15);
+  cursor: pointer;
+  transition: background 0.2s ease;
+  border-left: 1px solid rgba(219, 178, 117, 0.25);
+}
+
+.quick-entry-toggle:hover {
+  background: rgba(219, 178, 117, 0.3);
+}
+
+.toggle-arrow {
+  font-size: 18px;
+  font-weight: bold;
+  color: #dbb275;
+  line-height: 1;
+  user-select: none;
+}
+
+.quick-entry-toggle.collapsed .toggle-arrow {
+  transform: rotate(0deg);
 }
 
 .quick-entry:hover {
@@ -266,7 +349,7 @@ onUnmounted(() => {
 .quick-item {
   width: 80px;
   height: 80px;
-  border-radius: 24px 0px 0px 24px;
+  border-radius: 20px 0 0 20px;
   cursor: pointer;
   display: flex;
   align-items: center;

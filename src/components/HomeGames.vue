@@ -8,7 +8,7 @@
         class="w-full rounded-[88px] md:rounded-[88px] flex items-center justify-around md:justify-around justify-start px-0 pr-8 md:px-10 px-2 py-0 flex-wrap md:flex-wrap h-full md:h-full overflow-x-auto md:overflow-x-visible gap-1 md:gap-0 scroll-smooth scrollbar-hide pt-1 md:pt-0"
       >
         <div
-          v-for="category in categories"
+          v-for="category in displayCategories"
           :key="category.id"
           :class="[
             'category-item flex items-center justify-center cursor-pointer transition-all duration-300 rounded-[36px] md:rounded-[36px] min-w-[40px] md:min-w-[40px] md:gap-2 gap-1 md:w-[150px] w-[90px] md:h-[63px] h-[36px] relative flex-shrink-0 mt-0 md:mt-1',
@@ -357,6 +357,67 @@
         </div>
       </div>
     </div>
+
+    <!-- 進入遊戲前轉帳彈窗（參考錢包中心） -->
+    <div
+      v-if="showGameEntryModal"
+      class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[1100]"
+      @click.self="closeGameEntryModal"
+    >
+      <div
+        class="bg-[rgba(22,33,62,.95)] rounded-lg p-6 max-w-md w-full mx-4 border border-[#374151]"
+        @click.stop
+      >
+        <h3 class="text-[#F9B055] text-lg font-bold mb-4 text-center">進入遊戲</h3>
+        <p class="text-[#b2b7c9] text-sm mb-4 text-center">
+          {{ gameEntryPlatformName }} · 請確認餘額或轉點後進入
+        </p>
+
+        <!-- 中心錢包餘額 -->
+        <div class="flex justify-between items-center py-2 border-b border-[#374151]">
+          <span class="text-[#999] text-sm">中心錢包餘額</span>
+          <span class="text-white font-medium">TWD {{ formatMoney(centerWalletBalanceForEntry) }}</span>
+        </div>
+
+        <!-- 該三方遊戲餘額 -->
+        <div class="flex justify-between items-center py-2 border-b border-[#374151]">
+          <span class="text-[#999] text-sm">{{ gameEntryPlatformName }} 餘額</span>
+          <span v-if="gameEntryBalanceLoading" class="text-[#999] text-sm">讀取中...</span>
+          <span v-else class="text-white font-medium">TWD {{ (gameEntryThirdBalance / 10).toFixed(2) }}</span>
+        </div>
+
+        <!-- 轉帳金額輸入 -->
+        <div class="py-3">
+          <label class="block text-[#999] text-sm mb-2">從主錢包轉入點數（選填，不轉請留空或填 0）</label>
+          <input
+            v-model.number="gameEntryTransferAmount"
+            type="number"
+            step="0.01"
+            min="0"
+            placeholder="請輸入轉點金額"
+            class="w-full px-4 py-3 bg-[#1a1a2e] border border-[#374151] rounded-lg text-white text-sm placeholder-[#666] focus:border-[#F9B055] focus:outline-none"
+          />
+        </div>
+
+        <div class="flex gap-3 mt-4">
+          <button
+            type="button"
+            @click="closeGameEntryModal"
+            class="flex-1 px-4 py-2.5 bg-[#374151] text-white rounded-lg hover:bg-[#4b5563] transition-colors text-sm font-medium"
+          >
+            取消
+          </button>
+          <button
+            type="button"
+            :disabled="gameEntrySubmitting"
+            @click="confirmGameEntry"
+            class="flex-1 px-4 py-2.5 bg-[#d4af37] text-black rounded-lg hover:bg-[#f0c040] transition-colors text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {{ gameEntrySubmitting ? '處理中...' : '確認並進入遊戲' }}
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -366,10 +427,16 @@ import {
   getThirdPartyGames,
   userLoginThirdGame,
   userFavoriteThirdGameManage,
+  getUserPlayerThirdGame,
+  userIncBalanceThirdGame,
+  getUserFind,
   type GameMenu,
   type GameProvider,
   type GameItem,
 } from '@/lib/frontend_api'
+import { useUserStore } from '@/stores/user'
+import { useThirdPartyWalletStore } from '@/stores/thirdPartyWallet'
+import { formatMoney } from '@/lib/utils'
 import categoryHot from '@/assets/images/category_hot.png'
 import category7 from '@/assets/images/category_7.png'
 import categorySport from '@/assets/images/category_sport.png'
@@ -446,10 +513,34 @@ interface DropdownGame {
   isFavorite?: boolean // 標記是否為最愛遊戲（用於本地狀態管理）
 }
 
+const userStore = useUserStore()
+const thirdPartyWalletStore = useThirdPartyWalletStore()
+
 const activeCategory = ref('fav')
 const activeGameFilter = ref('')
 const gameMenuData = ref<GameMenu | null>(null)
 const loading = ref(false)
+
+// 進入遊戲前轉帳彈窗（參考錢包中心）
+const showGameEntryModal = ref(false)
+const pendingGameEntry = ref<{
+  gameCode: string
+  gameId?: string
+  isLobby: boolean
+  platformName: string
+} | null>(null)
+const gameEntryThirdBalance = ref(0)
+const gameEntryBalanceLoading = ref(false)
+const gameEntryTransferAmount = ref<number | string>('')
+const gameEntrySubmitting = ref(false)
+
+const centerWalletBalanceForEntry = computed(() => {
+  return String(userStore.userData?.gold ?? 0)
+})
+
+const gameEntryPlatformName = computed(() => {
+  return pendingGameEntry.value?.platformName ?? '該平台'
+})
 
 // 滾動相關
 const categoryScrollContainer = ref<HTMLElement | null>(null)
@@ -491,6 +582,20 @@ const categories: Category[] = [
   { id: 'poker', name: '棋牌', icon: categoryPoke, activeIcon: categoryPokeActive, apiKey: 'P' },
   { id: 'fishing', name: '捕魚', icon: categoryFish, activeIcon: categoryFishActive, apiKey: 'F' },
 ]
+
+// 檢查 third_game_get 的 FAV 是否有任何最愛遊戲（有 is_favorite 的遊戲）
+const hasFavoriteGames = computed(() => {
+  const fav = gameMenuData.value?.FAV
+  if (!fav) return false
+  const totalGames = Object.values(fav).reduce((sum, p) => sum + (p.games?.length ?? 0), 0)
+  return totalGames > 0
+})
+
+// 首頁分類：若沒有任何最愛遊戲則不顯示「最愛」，改顯示「熱門」
+const displayCategories = computed(() => {
+  if (hasFavoriteGames.value) return categories
+  return categories.filter((cat) => cat.id !== 'fav')
+})
 
 // 計算動態遊戲篩選器
 const gameFilters = computed(() => {
@@ -546,6 +651,104 @@ const gameFilters = computed(() => {
 const gameStatusCache = ref<Map<string, { isHot?: boolean; isNew?: boolean; isSuggest?: boolean }>>(
   new Map(),
 )
+
+// 依 game_code 取得平台顯示名稱
+const getPlatformNameByGameCode = (gameCode: string): string => {
+  const menu = gameMenuData.value
+  if (!menu) return gameCode
+  for (const categoryProviders of Object.values(menu)) {
+    for (const provider of Object.values(categoryProviders as Record<string, GameProvider>)) {
+      if (provider.game_code === gameCode) return provider.name
+    }
+  }
+  return gameCode
+}
+
+// 進入遊戲前彈窗：開啟並取得該三方餘額
+const openGameEntryModal = async (gameCode: string, gameId?: string, isLobby?: boolean) => {
+  const platformName = getPlatformNameByGameCode(gameCode)
+  pendingGameEntry.value = { gameCode, gameId, isLobby: !!isLobby, platformName }
+  showGameEntryModal.value = true
+  gameEntryTransferAmount.value = ''
+  gameEntryThirdBalance.value = 0
+  gameEntryBalanceLoading.value = true
+  try {
+    const response = await getUserPlayerThirdGame(gameCode)
+    if (response.status === 0 && response.data?.player_info) {
+      gameEntryThirdBalance.value = response.data.player_info.balance ?? 0
+    }
+  } catch (e) {
+    console.error('取得三方餘額失敗', e)
+  } finally {
+    gameEntryBalanceLoading.value = false
+  }
+}
+
+const closeGameEntryModal = () => {
+  showGameEntryModal.value = false
+  pendingGameEntry.value = null
+  gameEntryTransferAmount.value = ''
+}
+
+// 確認轉帳並進入遊戲（先轉帳再呼叫 user_login_third_game）
+const confirmGameEntry = async () => {
+  const entry = pendingGameEntry.value
+  if (!entry) return
+
+  gameEntrySubmitting.value = true
+  let newWindow: Window | null = null
+  if (isMobile()) {
+    newWindow = window.open('about:blank', '_blank')
+    if (!newWindow) console.warn('彈出視窗被阻擋，將在當前視窗開啟遊戲')
+  }
+
+  try {
+    const amount = Number(gameEntryTransferAmount.value) || 0
+    if (amount > 0) {
+      const response = await userIncBalanceThirdGame(entry.gameCode, amount * 1000)
+      if (response.status !== 0) {
+        push.error(response.desc || '轉點失敗')
+        gameEntrySubmitting.value = false
+        return
+      }
+      push.success('轉點成功')
+      thirdPartyWalletStore.handleTransferToThirdParty(entry.gameCode, amount)
+      try {
+        const findRes = await getUserFind()
+        if (findRes.status === 0 && findRes.data) userStore.updateUserDataFromFind(findRes.data)
+      } catch {
+        // 忽略更新餘額失敗
+      }
+    }
+
+    const deviceType = isMobile() ? 'mobile' : 'pc'
+    const response =
+      entry.isLobby || !entry.gameId
+        ? await userLoginThirdGame(entry.gameCode, undefined, deviceType)
+        : await userLoginThirdGame(entry.gameCode, entry.gameId, deviceType)
+
+    if (response.status === 0 && response.data?.game_url) {
+      closeGameEntryModal()
+      if (isMobile()) {
+        if (newWindow && !newWindow.closed) {
+          newWindow.location.href = response.data.game_url
+        } else {
+          window.location.href = response.data.game_url
+        }
+      } else {
+        window.open(response.data.game_url, '_blank')
+      }
+    } else {
+      push.error(response.desc || '進入遊戲失敗')
+    }
+  } catch (error) {
+    console.error('進入遊戲API錯誤:', error)
+    push.error('遊戲載入失敗，請檢查網路連線')
+    if (newWindow && !newWindow.closed) newWindow.close()
+  } finally {
+    gameEntrySubmitting.value = false
+  }
+}
 
 // 獲取或生成遊戲狀態標籤
 const getGameStatus = (gameKey: string) => {
@@ -638,6 +841,17 @@ const fetchThirdPartyGames = async () => {
     loading.value = false
   }
 }
+
+// 當 third_game_get 沒有任何最愛遊戲時，預設顯示熱門
+watch(
+  hasFavoriteGames,
+  (hasFav) => {
+    if (!hasFav && activeCategory.value === 'fav') {
+      activeCategory.value = 'hot'
+    }
+  },
+  { immediate: true },
+)
 
 // 檢測是否為移動設備
 const isMobile = () => {
@@ -746,79 +960,13 @@ const toggleFavoriteDropdown = async (game: DropdownGame, event: Event) => {
   }
 }
 
-// 進入遊戲
+// 進入遊戲：先顯示轉帳彈窗，確認後再呼叫 user_login_third_game
 const enterGame = async (game: Game) => {
   if (!game.game_code) {
     console.error('遊戲代碼不存在')
     return
   }
-
-  // 設置載入狀態
-  gameLoading.value = game.id
-
-  try {
-    console.log(game.game_code, 'game.game_code')
-    console.log(game.GameID, 'game.GameID')
-    console.log(game.isLobby, 'game.isLobby')
-
-    // 手機版解決方案：先同步打開一個空白視窗
-    let newWindow: Window | null = null
-    if (isMobile()) {
-      // 在用戶點擊事件的同步上下文中打開視窗
-      newWindow = window.open('about:blank', '_blank')
-      if (!newWindow) {
-        // 如果仍然被阻擋，改用當前視窗跳轉
-        console.warn('彈出視窗被阻擋，將在當前視窗開啟遊戲')
-      }
-    }
-
-    // 如果是遊戲大廳或沒有 GameID，不傳遞 GameID
-    const deviceType = isMobile() ? 'mobile' : 'pc'
-    const response =
-      game.isLobby || !game.GameID
-        ? await userLoginThirdGame(game.game_code, undefined, deviceType)
-        : await userLoginThirdGame(game.game_code, game.GameID, deviceType)
-
-    if (response.status === 0 && response.data?.game_url) {
-      if (isMobile()) {
-        if (newWindow && !newWindow.closed) {
-          // 如果新視窗可用，導向遊戲網址
-          newWindow.location.href = response.data.game_url
-        } else {
-          // 如果新視窗不可用，在當前視窗開啟
-          window.location.href = response.data.game_url
-        }
-      } else {
-        // 桌面版維持原有邏輯
-        window.open(response.data.game_url, '_blank')
-      }
-    } else {
-      // 如果API失敗，關閉已打開的空白視窗
-      if (newWindow && !newWindow.closed) {
-        newWindow.close()
-      }
-      console.error('進入遊戲失敗:', response.desc)
-      push.error(response.desc)
-    }
-  } catch (error) {
-    // 如果發生錯誤，關閉已打開的空白視窗
-    if (isMobile()) {
-      // 嘗試關閉可能已打開的視窗
-      try {
-        const windows = (window as unknown as { __gameWindows?: Window[] }).__gameWindows || []
-        windows.forEach((w: Window) => {
-          if (!w.closed) w.close()
-        })
-      } catch {
-        // 忽略關閉視窗的錯誤
-      }
-    }
-    console.error('進入遊戲API錯誤:', error)
-    push.error('遊戲載入失敗，請檢查網路連線')
-  } finally {
-    // 清除載入狀態
-    gameLoading.value = null
-  }
+  await openGameEntryModal(game.game_code, game.GameID, game.isLobby)
 }
 
 // 真人遊戲數據
@@ -867,74 +1015,13 @@ const sportsGames = computed((): DropdownGame[] => {
   return games
 })
 
-// 進入下拉菜單遊戲
+// 進入下拉菜單遊戲（真人/體育）：先顯示轉帳彈窗，確認後再呼叫 user_login_third_game
 const enterDropdownGame = async (game: DropdownGame) => {
   if (!game.gameCode) {
     console.error('遊戲代碼不存在')
     return
   }
-
-  // 設置載入狀態
-  gameLoading.value = game.id
-
-  try {
-    console.log(game.gameCode, 'dropdown game.gameCode')
-
-    // 手機版解決方案：先同步打開一個空白視窗
-    let newWindow: Window | null = null
-    if (isMobile()) {
-      // 在用戶點擊事件的同步上下文中打開視窗
-      newWindow = window.open('about:blank', '_blank')
-      if (!newWindow) {
-        // 如果仍然被阻擋，改用當前視窗跳轉
-        console.warn('彈出視窗被阻擋，將在當前視窗開啟遊戲')
-      }
-    }
-
-    // 使用遊戲提供商代碼進入遊戲大廳
-    const deviceType = isMobile() ? 'mobile' : 'pc'
-    const response = await userLoginThirdGame(game.gameCode, undefined, deviceType)
-
-    if (response.status === 0 && response.data?.game_url) {
-      if (isMobile()) {
-        if (newWindow && !newWindow.closed) {
-          // 如果新視窗可用，導向遊戲網址
-          newWindow.location.href = response.data.game_url
-        } else {
-          // 如果新視窗不可用，在當前視窗開啟
-          window.location.href = response.data.game_url
-        }
-      } else {
-        // 桌面版維持原有邏輯
-        window.open(response.data.game_url, '_blank')
-      }
-    } else {
-      // 如果API失敗，關閉已打開的空白視窗
-      if (newWindow && !newWindow.closed) {
-        newWindow.close()
-      }
-      console.error('進入遊戲失敗:', response.desc)
-      alert('進入遊戲失敗，請稍後再試')
-    }
-  } catch (error) {
-    // 如果發生錯誤，關閉已打開的空白視窗
-    if (isMobile()) {
-      // 嘗試關閉可能已打開的視窗
-      try {
-        const windows = (window as unknown as { __gameWindows?: Window[] }).__gameWindows || []
-        windows.forEach((w: Window) => {
-          if (!w.closed) w.close()
-        })
-      } catch {
-        // 忽略關閉視窗的錯誤
-      }
-    }
-    console.error('進入遊戲API錯誤:', error)
-    alert('遊戲載入失敗，請檢查網路連線')
-  } finally {
-    // 清除載入狀態
-    gameLoading.value = null
-  }
+  await openGameEntryModal(game.gameCode, undefined, true)
 }
 
 const setActiveCategory = (categoryId: string) => {

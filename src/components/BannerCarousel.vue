@@ -9,13 +9,13 @@
         <a
           :href="banner.link_url || '#'"
           :target="banner.target || '_self'"
-          class="block w-full"
+          class="carousel-slide-link"
           @click="handleBannerClick(banner)"
         >
           <img
             :src="banner.img_url"
             :alt="banner.title"
-            class="w-full h-auto object-cover"
+            class="banner-img"
             loading="lazy"
           />
         </a>
@@ -78,8 +78,8 @@
     </div>
 
     <!-- 沒有資料時顯示預設圖片 -->
-    <div v-if="!isLoading && !error && banners.length === 0" class="w-full">
-      <img src="@/assets/images/banner.png" alt="預設橫幅" class="w-full h-auto object-cover" />
+    <div v-if="!isLoading && !error && banners.length === 0" class="w-full banner-fallback">
+      <img src="@/assets/images/banner.png" alt="預設橫幅" class="banner-img" />
     </div>
   </div>
 </template>
@@ -187,10 +187,43 @@ onUnmounted(() => {
   height: 100%;
 }
 
+.carousel-slide {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #1a1a2e; /* 多出的區域用深色填充 */
+}
+
+.carousel-slide-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+.carousel-slide .banner-img,
 .carousel-slide img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain; /* 完整顯示圖片不裁切，多出的部分留空由背景色填充 */
+  object-position: center;
+}
+
+.banner-fallback {
+  height: 400px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #1a1a2e;
+}
+
+.banner-fallback .banner-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
 }
 
 .nav-btn {
@@ -209,11 +242,11 @@ onUnmounted(() => {
     overflow: hidden;
   }
 
+  .carousel-slide .banner-img,
   .carousel-slide img {
-    max-height: 200px;
-    min-height: 220px;
     height: 100%;
-    border-radius: 0;
+    object-fit: contain;
+    object-position: center;
   }
 
   .nav-btn {
@@ -229,6 +262,10 @@ onUnmounted(() => {
   .indicator {
     width: 6px;
     height: 6px;
+  }
+
+  .banner-fallback {
+    height: 220px;
   }
 
   .carousel-indicators {

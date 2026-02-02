@@ -127,7 +127,7 @@ const handleAnnouncementClick = (announcement: FrontendAnnouncement, index: numb
 .announce_content {
   display: inline-flex;
   align-items: center;
-  gap: 2rem;
+  gap: 10rem;
 }
 
 .announce_title {

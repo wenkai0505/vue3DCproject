@@ -123,8 +123,8 @@ onBeforeUnmount(() => {
 }
 
 .campaign-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  display: flex;
+  flex-direction: column;
   gap: 20px;
   margin-bottom: 36px;
 }
@@ -139,6 +139,7 @@ onBeforeUnmount(() => {
   background: transparent;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
   transition: transform 0.25s ease, box-shadow 0.25s ease;
+  width: 100%;
 }
 
 .campaign-card:hover {
@@ -148,8 +149,8 @@ onBeforeUnmount(() => {
 
 .campaign-card img {
   width: 100%;
-  height: 220px;
-  object-fit: cover;
+  height: auto;
+  object-fit: contain;
   display: block;
   border-radius: 16px;
 }
@@ -175,10 +176,6 @@ onBeforeUnmount(() => {
 @media (max-width: 768px) {
   .coupons-content {
     padding: 0 12px 24px;
-  }
-
-  .campaign-card img {
-    height: 180px;
   }
 }
 </style>

@@ -335,6 +335,9 @@ frontendApi.interceptors.response.use(
 
       // 重定向到首頁
       router.push('/')
+
+      // 彈出登入畫面
+      userStore.triggerAuthModal('login')
     }
 
     if (response?.status === 100810) {

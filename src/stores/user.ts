@@ -12,6 +12,29 @@ export const useUserStore = defineStore(
     const token = ref<string | null>(null)
     // 系統設定
     const systemSettings = ref<SystemSetting[]>([])
+    // 是否需要顯示登入彈窗（用於 token 過期等情況）
+    const shouldShowAuthModal = ref(false)
+    const authModalDefaultTab = ref<'login' | 'register'>('login')
+    // 是否需要關閉公告彈窗（當登入彈窗顯示時）
+    const shouldCloseAnnouncementModal = ref(false)
+
+    // 觸發顯示登入彈窗
+    const triggerAuthModal = (tab: 'login' | 'register' = 'login') => {
+      authModalDefaultTab.value = tab
+      shouldShowAuthModal.value = true
+      // 同時觸發關閉公告彈窗
+      shouldCloseAnnouncementModal.value = true
+    }
+
+    // 重置登入彈窗觸發狀態
+    const resetAuthModalTrigger = () => {
+      shouldShowAuthModal.value = false
+    }
+
+    // 重置公告彈窗關閉觸發狀態
+    const resetAnnouncementModalTrigger = () => {
+      shouldCloseAnnouncementModal.value = false
+    }
 
     // 計算屬性：登入狀態
     const isLoggedIn = computed(() => {
@@ -170,6 +193,9 @@ export const useUserStore = defineStore(
       usdtErc20Address,
       usdtTrc20Address,
       websiteBettingMode,
+      shouldShowAuthModal,
+      authModalDefaultTab,
+      shouldCloseAnnouncementModal,
       setUserData,
       setSystemSettings,
       clearSystemSettings,
@@ -177,6 +203,9 @@ export const useUserStore = defineStore(
       clearUserData,
       updateGold,
       logout,
+      triggerAuthModal,
+      resetAuthModalTrigger,
+      resetAnnouncementModalTrigger,
     }
   },
   {

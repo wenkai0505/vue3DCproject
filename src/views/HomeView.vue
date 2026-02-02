@@ -65,13 +65,16 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import AnnouncementBanner from '@/components/AnnouncementBanner.vue'
 import HomeGames from '@/components/HomeGames.vue'
 import MobileMember from '@/components/MobileMember.vue'
 import Footer from '@/components/Footer.vue'
 import BannerCarousel from '@/components/BannerCarousel.vue'
 import { getFrontendAnnouncements, type FrontendAnnouncement } from '@/lib/frontend_api'
+import { useUserStore } from '@/stores/user'
+
+const userStore = useUserStore()
 
 const announcementTabs = [
   { key: 'all', label: '全部公告' },
@@ -151,6 +154,20 @@ const handleCloseAnnouncementModal = () => {
   showAnnouncementModal.value = false
   selectedAnnouncement.value = null
 }
+
+// 監聽 token 過期時需要關閉公告彈窗
+watch(
+  () => userStore.shouldCloseAnnouncementModal,
+  (shouldClose) => {
+    if (shouldClose) {
+      // 關閉公告彈窗
+      showAnnouncementModal.value = false
+      selectedAnnouncement.value = null
+      // 重置觸發狀態
+      userStore.resetAnnouncementModalTrigger()
+    }
+  },
+)
 
 onMounted(() => {
   const dismissedDate = localStorage.getItem(announcementModalKey)
