@@ -11,25 +11,38 @@
           <h3>最新公告</h3>
           <button class="close-btn" @click="handleCloseAnnouncementModal">×</button>
         </div>
-        <div class="modal-tabs">
-          <button
-            v-for="tab in announcementTabs"
-            :key="tab.key"
-            :class="['tab-btn', activeAnnouncementTab === tab.key ? 'active' : '']"
-            @click="setAnnouncementTab(tab.key)"
-          >
-            {{ tab.label }}
-          </button>
+
+        <div class="modal-tabs" v-if="!selectedAnnouncement">
+          <div class="tab-item" v-for="tab in announcementTabs" :about="tab.key"
+            :class="activeAnnouncementTab === tab.key ? 'active' : ''" @click="setAnnouncementTab(tab.key)">
+            <div class="icon">
+              <img :src="tab.icon" alt="">
+            </div>
+            <div class="name">{{ tab.label }}</div>
+          </div>
+
         </div>
+
         <div class="modal-body">
           <div v-if="selectedAnnouncement">
+
+            <!-- 公告詳情 -->
             <div class="announcement-card announcement-card--detail">
-              <div class="card-title">{{ selectedAnnouncement.title }}</div>
-              <div class="card-meta">
-                {{ formatDate(selectedAnnouncement.created_at) }} ·
-                {{ getAnnouncementCategoryLabel(selectedAnnouncement.category) }}
+              <div class="item-icon">
+                <img src="@/assets/images/item-icon.png" alt="">
               </div>
+              <div class="card-title">最新公告</div>
+              <div class="info">
+                <div class="card-title">{{ selectedAnnouncement.title }}</div>
+                <div class="card-meta"> {{ formatDate(selectedAnnouncement.created_at) }}</div>
+              </div>
+            </div>
+            <div class="detail-main">
+              <p class="category-label">{{ getAnnouncementCategoryLabel(selectedAnnouncement.category) }}</p>
               <p class="card-content" v-html="selectedAnnouncement.content"></p>
+            </div>
+            <div class="closeButton" @click="selectedAnnouncement = null">
+              <span>返回</span>
             </div>
           </div>
           <div v-else>
@@ -37,27 +50,27 @@
             <div v-else-if="announcementError" class="modal-error">{{ announcementError }}</div>
             <div v-else-if="filteredAnnouncements.length === 0" class="modal-empty">暫無公告</div>
             <div v-else class="announcement-list">
-              <div
-                v-for="announcement in filteredAnnouncements"
-                :key="announcement.id"
-                class="announcement-card"
-              >
-                <div class="card-title">{{ announcement.title }}</div>
-                <div class="card-meta">
-                  {{ formatDate(announcement.created_at) }} ·
-                  {{ getAnnouncementCategoryLabel(announcement.category) }}
+
+              <!-- 公告列表 -->
+              <div class="announcement-card" v-for="announcement in filteredAnnouncements" :key="announcement.id"
+                @click="openAnnouncementModal(announcement)" style="cursor: pointer;">
+                <div class="item-icon">
+                  <img src="@/assets/images/item-icon.png" alt="">
                 </div>
-                <p class="card-content" v-html="announcement.content"></p>
+                <div class="info">
+                  <div class="card-title">{{ announcement.title }}</div>
+                  <div class="card-meta">{{ formatDate(announcement.created_at) }}</div>
+                </div>
               </div>
+
             </div>
           </div>
         </div>
-        <div class="modal-footer">
+        <div class="modal-footer" v-if="!selectedAnnouncement">
           <label class="dont-show">
             <input type="checkbox" v-model="dontShowToday" />
             今日不再顯示
           </label>
-          <button class="confirm-btn" @click="handleCloseAnnouncementModal">關閉</button>
         </div>
       </div>
     </div>
@@ -73,14 +86,18 @@ import Footer from '@/components/Footer.vue'
 import BannerCarousel from '@/components/BannerCarousel.vue'
 import { getFrontendAnnouncements, type FrontendAnnouncement } from '@/lib/frontend_api'
 import { useUserStore } from '@/stores/user'
+import noticeTab1 from '@/assets/images/notice_tab1.png'
+import noticeTab2 from '@/assets/images/notice_tab2.png'
+import noticeTab3 from '@/assets/images/notice_tab3.png'
+import noticeTab4 from '@/assets/images/notice_tab4.png'
 
 const userStore = useUserStore()
 
 const announcementTabs = [
-  { key: 'all', label: '全部公告' },
-  { key: 'web', label: '網站公告', category: 1 },
-  { key: 'game', label: '遊戲維護', category: 2 },
-  { key: 'bank', label: '銀行維護', category: 3 },
+  { key: 'all', label: '全部公告', icon: noticeTab1 },
+  { key: 'web', label: '網站公告', category: 1, icon: noticeTab2 },
+  { key: 'game', label: '遊戲維護', category: 2, icon: noticeTab3 },
+  { key: 'bank', label: '銀行維護', category: 3, icon: noticeTab4 },
 ]
 
 const activeAnnouncementTab = ref('all')
@@ -187,7 +204,7 @@ const openAnnouncementModal = (announcement: FrontendAnnouncement | null) => {
 }
 </script>
 
-<style scoped>
+<style scoped lang="scss">
 .home {
   min-height: 100vh;
   background-color: #f5f5f5;
@@ -217,20 +234,22 @@ const openAnnouncementModal = (announcement: FrontendAnnouncement | null) => {
 
 .announcement-modal {
   width: min(600px, 100%);
-  background: #0f1724;
+  // background: #2D3957;
+  background: #394665;
   border-radius: 12px;
-  border: 1px solid #d3cda8;
+  border: 1px solid #7689B7;
   overflow: hidden;
   display: flex;
   flex-direction: column;
 }
 
 .modal-header {
-  padding: 1rem 1.5rem;
+  padding: 0 1.5rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
   border-bottom: 1px solid rgba(211, 205, 168, 0.3);
+  background: #2D3957;
 }
 
 .modal-header h3 {
@@ -249,9 +268,70 @@ const openAnnouncementModal = (announcement: FrontendAnnouncement | null) => {
 
 .modal-tabs {
   display: flex;
+  align-items: center;
+  justify-content: center;
   gap: 0.75rem;
-  padding: 0.75rem 1.5rem;
+  padding: 0 1.5rem;
   overflow-x: auto;
+  border-bottom: 1px solid #50618A;
+
+
+  .tab-item {
+    width: 120px;
+    height: 100px;
+    padding: 1rem;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    position: relative;
+
+    .icon {
+      width: 50px;
+      height: 50px;
+      margin-bottom: .5rem;
+
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+    }
+
+    .name {
+      font-size: 0.6rem;
+      color: #ccc;
+      transition: all .3s ease;
+    }
+  }
+
+  .tab-item::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 2px;
+    background: #fff;
+    transition: width .3s ease;
+
+  }
+
+  .active {
+    position: relative;
+
+    .name {
+      color: #fff;
+      font-weight: 500;
+    }
+  }
+
+  .active::after {
+    width: 60%;
+
+  }
 }
 
 .tab-btn {
@@ -272,7 +352,8 @@ const openAnnouncementModal = (announcement: FrontendAnnouncement | null) => {
 
 .modal-body {
   padding: 1rem 1.5rem;
-  min-height: 180px;
+  min-height: 200px;
+
 }
 
 .modal-loading,
@@ -286,7 +367,7 @@ const openAnnouncementModal = (announcement: FrontendAnnouncement | null) => {
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  max-height: 280px;
+  max-height: 300px;
   overflow-y: auto;
 }
 
@@ -303,23 +384,54 @@ const openAnnouncementModal = (announcement: FrontendAnnouncement | null) => {
   background: transparent;
 }
 
+
 .announcement-card {
   border: 1px solid rgba(211, 205, 168, 0.3);
   border-radius: 10px;
-  padding: 1rem;
+  padding: .5rem;
   background: rgba(255, 255, 255, 0.02);
+  display: flex;
+  align-items: center;
+  transition: all .3s ease;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.1);
+
+    .card-meta {
+      color: #9ca3af;
+    }
+  }
+
+  .item-icon {
+    width: 50px;
+    height: 50px;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+  }
+}
+
+.info {
+  display: flex;
+  margin-left: .5rem;
+  align-items: center;
+  justify-content: space-between;
+  flex: 1;
 }
 
 .card-title {
   color: #fff;
-  font-weight: 600;
+  font-weight: 300;
   margin-bottom: 0.25rem;
+  font-size: 1rem;
 }
 
 .card-meta {
-  color: #9ca3af;
   font-size: 0.85rem;
-  margin-bottom: 0.5rem;
+  color: #999999;
 }
 
 .card-content {
@@ -327,16 +439,66 @@ const openAnnouncementModal = (announcement: FrontendAnnouncement | null) => {
   font-size: 0.9rem;
 }
 
+.detail-main {
+  min-height: 200px;
+  overflow-y: auto;
+  max-height: 280px;
+  padding: 1rem;
+  color: #CCCCCC;
+
+  .category-label {
+    font-weight: 600;
+    margin-bottom: .5rem;
+  }
+
+  .card-content {
+    color: #CCCCCC;
+  }
+}
+
+.detail-main::-webkit-scrollbar {
+  width: 6px;
+}
+
+.detail-main::-webkit-scrollbar-thumb {
+  background: rgba(211, 205, 168, 0.4);
+  border-radius: 999px;
+}
+
+.detail-main::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+
+.closeButton {
+  background: #394665;
+  background: #2D3957;
+  border-radius: 25px;
+  width: 60%;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 1rem auto;
+
+  span {
+    color: #5E9BFF;
+  }
+}
+
 .modal-footer {
   padding: 1rem 1.5rem;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   border-top: 1px solid rgba(211, 205, 168, 0.3);
+  background: #2D3957;
 }
 
+
+
 .dont-show {
-  color: #d3cda8;
+  color: #999999;
   display: flex;
   align-items: center;
   gap: 0.5rem;
