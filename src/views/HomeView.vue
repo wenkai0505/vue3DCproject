@@ -8,7 +8,7 @@
     <div v-if="showAnnouncementModal" class="announcement-modal-overlay">
       <div class="announcement-modal">
         <div class="modal-header">
-          <h3>最新公告</h3>
+          <h3>{{ selectedAnnouncement ? '公告詳情' : '最新公告' }}</h3>
           <button class="close-btn" @click="handleCloseAnnouncementModal">×</button>
         </div>
 
@@ -31,7 +31,6 @@
               <div class="item-icon">
                 <img src="@/assets/images/item-icon.png" alt="">
               </div>
-              <div class="card-title">最新公告</div>
               <div class="info">
                 <div class="card-title">{{ selectedAnnouncement.title }}</div>
                 <div class="card-meta"> {{ formatDate(selectedAnnouncement.created_at) }}</div>
