@@ -413,6 +413,8 @@ const openAnnouncementModal = (announcement: FrontendAnnouncement | null) => {
   }
 }
 
+
+
 .info {
   display: flex;
   margin-left: .5rem;

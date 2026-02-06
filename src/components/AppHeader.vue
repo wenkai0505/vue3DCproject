@@ -72,10 +72,6 @@
                   '--icon-hover': `url(${item.icon2})`
                 }"></div>
                 <div class="text">{{ item.text }}</div>
-                <div class="icon2" :style="{
-                  '--icon-default': `url(${item.icon2})`,
-                  '--icon-hover': `url(${item.icon})`
-                }"></div>
               </li>
             </ul>
             <div class="button" @click="handleLogout">登出</div>
@@ -482,11 +478,12 @@ const handleNavClick = (path: string) => {
     top: 120%;
     left: 0;
     background: rgba(9, 22, 41, .8);
-    width: 200px;
+    width: 180px;
     border-radius: 5px;
     visibility: hidden;
     pointer-events: none;
     transition: all .3s ease;
+
 
 
     &::before {
@@ -505,12 +502,12 @@ const handleNavClick = (path: string) => {
         height: 50px;
         flex: 1;
         align-items: center;
-        padding: 0 1rem;
+        padding: 0 1.5rem;
 
         .icon {
           width: 25px;
           height: 25px;
-          margin-right: 1rem;
+          margin-right: 1.5rem;
           flex-shrink: 0;
           background-image: var(--icon-default);
         }
@@ -518,14 +515,10 @@ const handleNavClick = (path: string) => {
         .text {
           color: #CCCCCC;
           flex: 1;
+          font-size: 1rem
         }
 
-        .icon2 {
-          width: 25px;
-          height: 25px;
-          flex-shrink: 0;
-          background-image: var(--icon-default);
-        }
+
 
         &:hover {
           background: rgba(255, 255, 255, .2);
@@ -538,9 +531,7 @@ const handleNavClick = (path: string) => {
             color: white;
           }
 
-          .icon2 {
-            background-image: var(--icon-hover);
-          }
+
         }
       }
 

@@ -1,60 +1,36 @@
 <template>
   <div class="banner-carousel w-full relative overflow-hidden">
     <!-- 輪播容器 -->
-    <div
-      class="carousel-container flex transition-transform duration-500 ease-in-out"
-      :style="{ transform: `translateX(-${currentIndex * 100}%)` }"
-    >
+    <div class="carousel-container flex transition-transform duration-500 ease-in-out"
+      :style="{ transform: `translateX(-${currentIndex * 100}%)` }">
       <div v-for="banner in banners" :key="banner.id" class="carousel-slide w-full flex-shrink-0">
-        <a
-          :href="banner.link_url || '#'"
-          :target="banner.target || '_self'"
-          class="carousel-slide-link"
-          @click="handleBannerClick(banner)"
-        >
-          <img
-            :src="banner.img_url"
-            :alt="banner.title"
-            class="banner-img"
-            loading="lazy"
-          />
+        <a :href="banner.link_url || '#'" :target="banner.target || '_self'" class="carousel-slide-link"
+          @click="handleBannerClick(banner)">
+          <img :src="banner.img_url" :alt="banner.title" class="banner-img" loading="lazy" />
         </a>
       </div>
     </div>
 
     <!-- 輪播指示器 -->
-    <div
-      v-if="banners.length > 1"
-      class="carousel-indicators absolute bottom-4 left-1/2 transform -translate-x-1/2 flex space-x-2"
-    >
-      <button
-        v-for="(banner, index) in banners"
-        :key="banner.id"
+    <div v-if="banners.length > 1"
+      class="carousel-indicators absolute bottom-4 left-1/2 transform -translate-x-1/2 flex space-x-2">
+      <button v-for="(banner, index) in banners" :key="banner.id"
         class="indicator w-3 h-3 rounded-full transition-all duration-300"
-        :class="currentIndex === index ? 'bg-white' : 'bg-white/50'"
-        @click="goToSlide(index)"
-      />
+        :class="currentIndex === index ? 'bg-white' : 'bg-white/50'" @click="goToSlide(index)" />
     </div>
 
     <!-- 左右導航按鈕 -->
     <div v-if="banners.length > 1" class="carousel-navigation">
       <button
         class="nav-btn nav-prev absolute left-4 top-1/2 transform -translate-y-1/2 w-10 h-10 bg-black/30 hover:bg-black/50 text-white rounded-full flex items-center justify-center transition-all duration-300"
-        @click="prevSlide"
-      >
+        @click="prevSlide">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            d="M15 19l-7-7 7-7"
-          />
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
         </svg>
       </button>
       <button
         class="nav-btn nav-next absolute right-4 top-1/2 transform -translate-y-1/2 w-10 h-10 bg-black/30 hover:bg-black/50 text-white rounded-full flex items-center justify-center transition-all duration-300"
-        @click="nextSlide"
-      >
+        @click="nextSlide">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
         </svg>
@@ -62,18 +38,12 @@
     </div>
 
     <!-- 載入狀態 -->
-    <div
-      v-if="isLoading"
-      class="absolute inset-0 bg-gray-200 animate-pulse flex items-center justify-center"
-    >
+    <div v-if="isLoading" class="absolute inset-0 bg-gray-200 animate-pulse flex items-center justify-center">
       <div class="text-gray-500">載入中...</div>
     </div>
 
     <!-- 錯誤狀態 -->
-    <div
-      v-if="error && !isLoading"
-      class="w-full h-48 bg-gray-100 flex items-center justify-center text-gray-500"
-    >
+    <div v-if="error && !isLoading" class="w-full h-48 bg-gray-100 flex items-center justify-center text-gray-500">
       載入橫幅失敗
     </div>
 
@@ -82,6 +52,7 @@
       <img src="@/assets/images/banner.png" alt="預設橫幅" class="banner-img" />
     </div>
   </div>
+
 </template>
 
 <script setup lang="ts">
@@ -92,6 +63,7 @@ const banners = ref<SiteBanner[]>([])
 const currentIndex = ref(0)
 const isLoading = ref(true)
 const error = ref(false)
+const showCouponsModel = ref<boolean>(true)
 let autoPlayInterval: number | null = null
 
 // 載入橫幅資料
@@ -176,9 +148,14 @@ onUnmounted(() => {
     clearInterval(autoPlayInterval)
   }
 })
+
+
+const haneleCloseCouponsModel = () => {
+  showCouponsModel.value = false
+}
 </script>
 
-<style scoped>
+<style scoped lang="scss">
 .banner-carousel {
   height: 400px;
 }
@@ -192,7 +169,8 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #1a1a2e; /* 多出的區域用深色填充 */
+  background: #1a1a2e;
+  /* 多出的區域用深色填充 */
 }
 
 .carousel-slide-link {
@@ -207,7 +185,8 @@ onUnmounted(() => {
 .carousel-slide img {
   width: 100%;
   height: 100%;
-  object-fit: contain; /* 完整顯示圖片不裁切，多出的部分留空由背景色填充 */
+  object-fit: contain;
+  /* 完整顯示圖片不裁切，多出的部分留空由背景色填充 */
   object-position: center;
 }
 
