@@ -5,7 +5,7 @@ import { NMessageProvider, NDialogProvider, NConfigProvider, NLoadingBarProvider
 import AppHeader from './components/AppHeader.vue'
 import QuickEntry from './components/QuickEntry.vue'
 // import SideMenu from './components/SideMenu.vue'
-import { onMounted, nextTick, watch } from 'vue'
+import { onMounted, nextTick, watch, ref, computed } from 'vue'
 import { Notivue, Notification } from 'notivue'
 import { useRoute, useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
@@ -79,6 +79,43 @@ const handleShareCode = () => {
   }
 }
 
+//首頁最新遊戲推推廣
+const showNewGameOverlay = ref(false)
+const newGameOverlayContent = ref({
+  title: '',
+  description: '',
+  image: '',
+  link: '',
+})
+
+const fetchNewGamePromotion = async () => {
+  try {
+    const mockApiData = {
+      title: '最新遊戲上線',
+      description: '精彩刺激，立即體驗！',
+      image: new URL('@/assets/images/new-img.png', import.meta.url).href,
+      link: '',
+    }
+    newGameOverlayContent.value = {
+      title: mockApiData.title || '',
+      description: mockApiData.description || '',
+      image: mockApiData.image || '',
+      link: mockApiData.link || '',
+    }
+    if (newGameOverlayContent.value.image) {
+      showNewGameOverlay.value = true
+    }
+  }
+  catch (error) {
+    console.error('获取推广数据失败:', error)
+    showNewGameOverlay.value = false
+  }
+}
+
+const handleCloseNewGameOverlay = () => {
+  showNewGameOverlay.value = false
+}
+
 // 監聽路由變化，確保能捕獲到 query 參數
 watch(
   () => route.query,
@@ -93,6 +130,9 @@ watch(
 onMounted(async () => {
   // 等待 Vue Router 完全初始化
   await nextTick()
+
+  //獲取新遊戲推廣
+  await fetchNewGamePromotion()
 
   // 優先處理分享碼，確保在任何重定向之前執行
   handleShareCode()
@@ -118,7 +158,7 @@ const navItems = [
   {
     name: '優惠',
     icon: new URL('@/assets/images/nav_icon_coupon.png', import.meta.url).href,
-    path: '/user-center/coupons', // 暫時沒有路徑
+    path: '/user-center/coupons',
     requiresAuth: true,
   },
   {
@@ -198,17 +238,19 @@ onMounted(() => {
             <QuickEntry />
             <!-- 手機版置底導航列 -->
             <nav class="mobile-bottom-nav md-flex">
-              <button
-                v-for="item in navItems"
-                :key="item.name"
-                @click="handleNavClick(item)"
-                class="nav-item"
-                :class="{ active: isActive(item.path), 'home-btn': item.class === 'home-btn' }"
-              >
+              <button v-for="item in navItems" :key="item.name" @click="handleNavClick(item)" class="nav-item"
+                :class="{ active: isActive(item.path), 'home-btn': item.class === 'home-btn' }">
                 <img :src="item.icon" :alt="item.name" class="nav-icon" />
                 <span class="nav-label">{{ item.name }}</span>
               </button>
             </nav>
+          </div>
+          <!-- 手機版進入宣傳視窗 -->
+          <div class="new-game-overlay md-flex" v-if="showNewGameOverlay && newGameOverlayContent">
+            <div class="content">
+              <img :src="newGameOverlayContent.image" alt="">
+              <button class="close-btn" @click="handleCloseNewGameOverlay"></button>
+            </div>
           </div>
         </n-message-provider>
       </n-dialog-provider>
@@ -216,7 +258,7 @@ onMounted(() => {
   </n-config-provider>
 </template>
 
-<style>
+<style scoped lang="scss">
 .home-layout {
   display: flex;
   flex-direction: column;
@@ -337,5 +379,38 @@ onMounted(() => {
 .home-btn img {
   width: 46px;
   height: 46px;
+}
+
+.new-game-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.8);
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  padding: 1.5rem;
+
+  .content {
+    width: 100%;
+    height: auto;
+    max-height: 60%;
+    position: relative;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .close-btn {
+      width: 45px;
+      height: 45px;
+      background: url('@/assets/images/closeBtn.png') no-repeat center center;
+      position: absolute;
+      top: -10px;
+      right: -10px;
+      ;
+    }
+  }
 }
 </style>
