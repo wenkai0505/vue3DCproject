@@ -50,10 +50,10 @@
           <div v-if="activeGameFilter === filter.id" class="w-full h-full flex items-center justify-center">
             <span class="text-black font-semibold text-md md:text-md text-xs whitespace-nowrap">{{
               filter.name
-              }}</span>
+            }}</span>
           </div>
           <span v-else class="text-[#8D6423] font-semibold text-md md:text-md text-xs whitespace-nowrap">{{ filter.name
-            }}</span>
+          }}</span>
         </div>
       </div>
       <!-- 手機版滾動箭頭 - Game Filter -->
@@ -1043,16 +1043,21 @@ watch(gameFilters, () => {
 }
 
 .filter-btn.filter-btn-active {
-  background: linear-gradient(262deg, #ffd893, #fff1d3, #ffd893);
+  background: #8c5c2e;
   border-radius: 30px;
   border: none;
   box-shadow: 0 2px 3px 0 #d6a960;
+
   /* border-image: linear-gradient(0deg, #f9b055, #fce6b8) 2 2; */
 }
 
+.filter-btn.filter-btn-active span {
+  color: white;
+}
+
 .filter-btn {
-  background: rgba(255, 255, 255, 0.5);
-  border: 1px solid #ffa600;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid #8c5c2e;
 }
 
 .game-card {
