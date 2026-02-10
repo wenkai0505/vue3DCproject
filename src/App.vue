@@ -93,7 +93,7 @@ const fetchNewGamePromotion = async () => {
     const mockApiData = {
       title: '最新遊戲上線',
       description: '精彩刺激，立即體驗！',
-      image: new URL('@/assets/images/new-img.png', import.meta.url).href,
+      image: new URL('@/assets/images/new-img2.png', import.meta.url).href,
       link: '',
     }
     newGameOverlayContent.value = {
