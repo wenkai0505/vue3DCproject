@@ -15,56 +15,39 @@
 
       <!-- 分隔線 -->
 
-      <button
-        class="w-[150px] h-[50px] relative flex items-center justify-center"
-        @click="showCustomerModal = true"
-      >
-        <img
-          src="/src/assets/images/task_all_btn.png"
-          alt=""
-          class="w-full h-full absolute top-0 left-0"
-        />
+      <button class="w-[150px] h-[50px] relative flex items-center justify-center" @click="showCustomerModal = true">
+        <img src="/src/assets/images/task_all_btn.png" alt="" class="w-full h-full absolute top-0 left-0" />
         <div class="text-[#fff] text-md relative z-1">領取獎金</div>
       </button>
     </div>
-    <div
-      class="mb-4 account-header md:px-2 px-4 mx-2 mt-2 md:mx-0 md:mt-0 rounded-lg md:rounded-none flex items-center justify-between"
-      :key="task.id"
-      v-for="task in tasks"
-    >
-      <!-- 桌面版布局 -->
-      <div class="flex items-center justify-between">
-        <img :src="task.icon" alt="task" class="w-14 h-14 mr-2" />
-        <div class="">
-          <h1 class="text-white text-[20px] font-normal mr-4">{{ task.title }}</h1>
-          <div class="text-[#DBB275] text-[14px] max-w-[150px]">{{ task.description }}</div>
+
+    <div class="taskWrap">
+      <div class="taskItem" v-for="(item, index) in tasks" :key="index" :class="{ 'isCompleted': item.isCompleted }">
+        <div class="itemLeft">
+          <img :src="item.icon" alt="task">
+        </div>
+        <div class="iteRight">
+          <div class="top">
+            <div class="title ">{{ item.title }}</div>
+            <div class="progress"><span>{{ item.completed_count }}</span>/<span>{{ item.task_count }}</span></div>
+          </div>
+          <div class="desc">{{ item.description }}</div>
+          <div :class="item.isCompleted ? 'disabled' : 'button'" @click=" handleClick(item)">{{ item.isCompleted ?
+            '已完成' :
+            '去完成' }}</div>
         </div>
       </div>
-
-      <div
-        class="link-btn border-1 border-[#DBB275] text-[#DBB275] text-[16px] font-normal px-4 py-2 rounded-full"
-        @click="handleClick(task)"
-      >
-        去完成
-      </div>
     </div>
+
     <!-- 客服選擇彈窗 -->
     <div v-if="showCustomerModal" class="customer-modal-overlay" @click="closeCustomerModal">
       <div class="customer-modal" @click.stop>
         <h3>選擇客服方式</h3>
         <div class="customer-options">
-          <div
-            class="customer-option"
-            @click="openLineCustomer"
-            v-if="userStore.lineCustomerService"
-          >
+          <div class="customer-option" @click="openLineCustomer" v-if="userStore.lineCustomerService">
             <span>LINE 客服</span>
           </div>
-          <div
-            class="customer-option"
-            @click="openTelegramCustomer"
-            v-if="userStore.telegramCustomerService"
-          >
+          <div class="customer-option" @click="openTelegramCustomer" v-if="userStore.telegramCustomerService">
             <span>Telegram 客服</span>
           </div>
         </div>
@@ -128,6 +111,9 @@ const tasks = ref([
     description: '存1,000送1,000，詳情以活動頁為準',
     link: '/user-center/deposit',
     icon: taskIcon1,
+    task_count: 1,
+    completed_count: 0,
+    已完成: false,
   },
   {
     id: 2,
@@ -135,6 +121,9 @@ const tasks = ref([
     description: '穩定出款即時提領',
     link: '/user-center/withdraw',
     icon: taskIcon2,
+    task_count: 3,
+    completed_count: 1,
+    isCompleted: false,
   },
   {
     id: 3,
@@ -142,6 +131,9 @@ const tasks = ref([
     description: '第二次存款',
     link: '/user-center/deposit',
     icon: taskIcon3,
+    task_count: 30,
+    completed_count: 0,
+    isCompleted: false,
   },
   {
     id: 4,
@@ -149,6 +141,9 @@ const tasks = ref([
     description: '第三次存款',
     link: '/user-center/deposit',
     icon: taskIcon1,
+    task_count: 3,
+    completed_count: 1,
+    isCompleted: false,
   },
   {
     id: 5,
@@ -156,6 +151,9 @@ const tasks = ref([
     description: '總存款額滿20,000',
     link: '/user-center/deposit',
     icon: taskIcon4,
+    task_count: 20000,
+    completed_count: 100,
+    isCompleted: false,
   },
   {
     id: 6,
@@ -163,11 +161,17 @@ const tasks = ref([
     description: '完成實名認證',
     link: '/user-center/account',
     icon: taskIcon5,
+    task_count: 0,
+    completed_count: 1,
+    isCompleted: false,
   },
   {
     id: 7,
     title: '加入客服',
     description: '提供註冊帳號給客服LINE&TG',
+    task_count: 1,
+    completed_count: 1,
+    isCompleted: true,
     method: () => {
       showCustomerModal.value = true
     },
@@ -176,7 +180,7 @@ const tasks = ref([
 ])
 </script>
 
-<style scoped>
+<style scoped lang="scss">
 .account-header {
   background: #263042;
   box-shadow: 0px 5px 11px 0px rgba(4, 0, 0, 0.29);
@@ -283,5 +287,128 @@ const tasks = ref([
   height: 80px;
   border: none;
   color: white;
+}
+
+
+.taskWrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+
+
+  .taskItem {
+    width: calc((100% - 20px) / 3);
+    flex-shrink: 0;
+    max-height: 200px;
+    min-width: 300px;
+    background: #263042;
+    box-shadow: 0px 5px 11px 0px rgba(4, 0, 0, 0.29);
+    border-radius: 12px 0 0 0;
+    border: 1px solid;
+    border-image: linear-gradient(0deg, #2f4577, #9e9e9e) 1 1;
+    padding: .5rem;
+    display: flex;
+
+    @media(max-width: 1400px) {
+      width: calc((100% - 10px) / 2);
+    }
+
+    @media(max-width: 768px) {
+      width: 95%;
+    }
+
+    .itemLeft {
+      width: 40%;
+      margin-right: .5rem;
+
+      @media(max-width: 1400px) {
+        width: 30%;
+      }
+
+      @media(max-width: 768px) {
+        width: 30%;
+      }
+
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+    }
+
+    .iteRight {
+      flex: 1;
+      position: relative;
+
+      .top {
+        display: flex;
+        justify-content: space-between;
+
+        .title {
+          font-size: 1rem;
+          font-weight: 600;
+          color: white;
+        }
+
+        .progress {
+          color: #ccc;
+
+        }
+      }
+
+      .desc {
+        color: #DBB275;
+        font-size: 14px;
+        margin-top: .5rem;
+      }
+
+      .button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid #DBB275;
+        color: #DBB275;
+        font-size: 1rem;
+        padding: .2rem 1rem;
+        max-width: 50%;
+        border-radius: 20px;
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        margin: 0 auto;
+      }
+
+    }
+  }
+
+  @media(max-width: 768px) {
+    justify-content: center;
+  }
+
+  .isCompleted {
+    opacity: 0.5;
+
+    .disabled {
+
+
+      cursor: not-allowed; // 禁用光标
+      pointer-events: none;
+      border: 1px solid #666;
+      color: #666;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      padding: .2rem 1rem;
+      max-width: 50%;
+      border-radius: 20px;
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      margin: 0 auto;
+    }
+  }
 }
 </style>

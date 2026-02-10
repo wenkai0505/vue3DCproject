@@ -1,57 +1,33 @@
 <template>
   <div class="p-3 md:p-5 px-4 relative">
     <div
-      class="md:w-[1280px] w-full md:h-[70px] h-auto rounded-[88px] md:rounded-[88px] mx-auto category-container relative"
-    >
-      <div
-        ref="categoryScrollContainer"
-        class="w-full rounded-[88px] md:rounded-[88px] flex items-center justify-around md:justify-around justify-start px-0 pr-8 md:px-10 px-2 py-0 flex-wrap md:flex-wrap h-full md:h-full overflow-x-auto md:overflow-x-visible gap-1 md:gap-0 scroll-smooth scrollbar-hide pt-1 md:pt-0"
-      >
-        <div
-          v-for="category in displayCategories"
-          :key="category.id"
-          :class="[
-            'category-item flex items-center justify-center cursor-pointer transition-all duration-300 rounded-[36px] md:rounded-[36px] min-w-[40px] md:min-w-[40px] md:gap-2 gap-1 md:w-[150px] w-[90px] md:h-[63px] h-[36px] relative flex-shrink-0 mt-0 md:mt-1',
-            {
-              active: activeCategory === category.id,
-              '': activeCategory !== category.id,
-            },
-          ]"
-          @click="setActiveCategory(category.id)"
-        >
-          <div
-            v-if="activeCategory === category.id"
-            class="w-full h-full flex items-center justify-center gap-2"
-          >
-            <img
-              :src="category.activeIcon"
-              :alt="category.name"
-              class="w-5 h-5 md:w-5 md:h-5 object-contain"
-            />
+      class="md:w-[1280px] w-full md:h-[70px] h-auto rounded-[88px] md:rounded-[88px] mx-auto category-container relative">
+      <div ref="categoryScrollContainer"
+        class="w-full rounded-[88px] md:rounded-[88px] flex items-center justify-around md:justify-around justify-start px-0 pr-8 md:px-10 px-2 py-0 flex-wrap md:flex-wrap h-full md:h-full overflow-x-auto md:overflow-x-visible gap-1 md:gap-0 scroll-smooth scrollbar-hide pt-1 md:pt-0">
+        <div v-for="category in displayCategories" :key="category.id" :class="[
+          'category-item flex items-center justify-center cursor-pointer transition-all duration-300 rounded-[36px] md:rounded-[36px] min-w-[40px] md:min-w-[40px] md:gap-2 gap-1 md:w-[150px] w-[90px] md:h-[63px] h-[36px] relative flex-shrink-0 mt-0 md:mt-1',
+          {
+            active: activeCategory === category.id,
+            '': activeCategory !== category.id,
+          },
+        ]" @click="setActiveCategory(category.id)">
+          <div v-if="activeCategory === category.id" class="w-full h-full flex items-center justify-center gap-2">
+            <img :src="category.activeIcon" :alt="category.name" class="w-5 h-5 md:w-5 md:h-5 object-contain" />
             <span
-              class="text-md md:text-md text-sm font-semibold bg-gradient-to-b from-[#F9B055] to-[#FCE6B8] bg-clip-text text-transparent whitespace-nowrap"
-              >{{ category.name }}</span
-            >
+              class="text-md md:text-md text-sm font-semibold bg-gradient-to-b from-[#F9B055] to-[#FCE6B8] bg-clip-text text-transparent whitespace-nowrap">{{
+                category.name }}</span>
           </div>
           <div v-else class="w-full h-full flex items-center justify-center gap-2">
-            <img
-              :src="category.icon"
-              :alt="category.name"
-              class="w-5 h-5 md:w-5 md:h-5 object-contain"
-            />
-            <span
-              class="text-md md:text-md text-sm text-[#93571F] font-normal whitespace-nowrap mt-1 md:mt-0"
-              >{{ category.name }}</span
-            >
+            <img :src="category.icon" :alt="category.name" class="w-5 h-5 md:w-5 md:h-5 object-contain" />
+            <span class="text-md md:text-md text-sm text-[#93571F] font-normal whitespace-nowrap mt-1 md:mt-0">{{
+              category.name }}</span>
           </div>
         </div>
       </div>
       <!-- 手機版滾動箭頭 - Category -->
-      <button
-        v-if="showCategoryScrollArrow"
+      <button v-if="showCategoryScrollArrow"
         class="absolute right-2 top-1/2 transform -translate-y-1/2 w-8 h-8 bg-transparent hover:bg-gray-100/20 flex items-center justify-center transition-all duration-300 md:hidden z-10"
-        @click="scrollCategory"
-      >
+        @click="scrollCategory">
         <svg class="w-5 h-5 text-gray-600" fill="currentColor" viewBox="0 0 24 24">
           <path d="M6.41 7.41L7.83 6l6 6-6 6-1.42-1.41L11.17 12z" />
           <path d="M11.41 7.41L12.83 6l6 6-6 6-1.42-1.41L16.17 12z" />
@@ -60,47 +36,30 @@
     </div>
 
     <!-- Game Filter Section - 只在非真人和體育時顯示 -->
-    <div
-      v-if="activeCategory !== 'live' && activeCategory !== 'sports'"
-      class="w-full md:h-[64px] h-[40px] md:mt-5 mt-3 relative game-filter-container max-w-[1280px] mx-auto"
-    >
-      <div
-        ref="filterScrollContainer"
-        class="w-full h-full flex items-center justify-start md:justify-center md:gap-4 gap-2 md:px-4 px-2 overflow-x-auto scroll-smooth"
-      >
-        <div
-          v-for="filter in gameFilters"
-          :key="filter.id"
-          :class="[
-            'flex-shrink-0 cursor-pointer transition-all duration-300 flex items-center justify-center md:w-[80px] min-w-[60px] px-1 md:h-[40px] h-[32px] rounded-[28px] md:rounded-[28px] filter-btn',
-            {
-              'filter-btn-active': activeGameFilter === filter.id,
-              '': activeGameFilter !== filter.id,
-            },
-          ]"
-          @click="setActiveGameFilter(filter.id)"
-        >
-          <div
-            v-if="activeGameFilter === filter.id"
-            class="w-full h-full flex items-center justify-center"
-          >
+    <div v-if="activeCategory !== 'live' && activeCategory !== 'sports'"
+      class="w-full md:h-[64px] h-[40px] md:mt-5 mt-3 relative game-filter-container max-w-[1280px] mx-auto">
+      <div ref="filterScrollContainer"
+        class="w-full h-full flex items-center justify-start md:justify-center md:gap-4 gap-2 md:px-4 px-2 overflow-x-auto scroll-smooth">
+        <div v-for="filter in gameFilters" :key="filter.id" :class="[
+          'flex-shrink-0 cursor-pointer transition-all duration-300 flex items-center justify-center md:w-[80px] min-w-[60px] px-1 md:h-[40px] h-[32px] rounded-[28px] md:rounded-[28px] filter-btn',
+          {
+            'filter-btn-active': activeGameFilter === filter.id,
+            '': activeGameFilter !== filter.id,
+          },
+        ]" @click="setActiveGameFilter(filter.id)">
+          <div v-if="activeGameFilter === filter.id" class="w-full h-full flex items-center justify-center">
             <span class="text-black font-semibold text-md md:text-md text-xs whitespace-nowrap">{{
               filter.name
             }}</span>
           </div>
-          <span
-            v-else
-            class="text-[#8D6423] font-semibold text-md md:text-md text-xs whitespace-nowrap"
-            >{{ filter.name }}</span
-          >
+          <span v-else class="text-[#8D6423] font-semibold text-md md:text-md text-xs whitespace-nowrap">{{ filter.name
+          }}</span>
         </div>
       </div>
       <!-- 手機版滾動箭頭 - Game Filter -->
-      <button
-        v-if="showFilterScrollArrow"
+      <button v-if="showFilterScrollArrow"
         class="absolute right-2 top-1/2 transform -translate-y-1/2 w-8 h-8 bg-transparent hover:bg-gray-100/20 flex items-center justify-center transition-all duration-300 md:hidden z-10"
-        @click="scrollFilter"
-      >
+        @click="scrollFilter">
         <svg class="w-5 h-5 text-gray-600" fill="currentColor" viewBox="0 0 24 24">
           <path d="M6.41 7.41L7.83 6l6 6-6 6-1.42-1.41L11.17 12z" />
           <path d="M11.41 7.41L12.83 6l6 6-6 6-1.42-1.41L16.17 12z" />
@@ -109,43 +68,31 @@
     </div>
 
     <!-- Game Cards Section -->
-    <div
-      v-if="activeCategory !== 'live' && activeCategory !== 'sports'"
-      class="mt-8 md:mt-8 max-w-[1280px] mx-auto px-0 md:px-0"
-    >
-      <div
-        class="grid grid-cols-2 gap-2 md:gap-8 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6"
-      >
-        <div
-          v-for="game in filteredGames"
-          :key="game.id"
+    <div v-if="activeCategory !== 'live' && activeCategory !== 'sports'"
+      class="mt-8 md:mt-8 max-w-[1280px] mx-auto px-0 md:px-0">
+      <div class="grid grid-cols-2 gap-2 md:gap-8 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+        <div v-for="game in filteredGames" :key="game.id"
           class="relative w-full md:w-[200px] h-[44.5vw] md:h-[200px] p-[6px] md:p-[10px] cursor-pointer transition-all duration-300 game-card rounded-[30px]"
-          :class="{ 'pointer-events-none opacity-70': gameLoading === game.id }"
-          @click="enterGame(game)"
-        >
+          :class="{ 'pointer-events-none opacity-70': gameLoading === game.id }" @click="enterGame(game)">
+          <div class="game-card-type">
+            <div class="button">進入遊戲</div>
+          </div>
           <!-- Inner container with white background -->
-          <div
-            class="w-full h-full bg-white rounded-[15px] md:rounded-[15px] rounded-[8px] relative"
-          >
+          <div class="w-full h-full bg-white rounded-[15px] md:rounded-[15px] rounded-[8px] relative">
+
             <!-- Game image -->
-            <img
-              :src="
-                game.game_code === 'kpoker'
-                  ? '/images/games/lobby/kpoker.jpeg'
-                  : game.id === 'entrance'
-                    ? `/images/fav_imgs/${activeGameFilter}.png`
-                    : `/images/games/${game.game_code}/cn/${game.id}.png`
-              "
-              :alt="game.name"
-              class="w-full h-full object-cover rounded-[10px] md:rounded-[10px] scale-[1.01]"
-            />
+            <img :src="game.game_code === 'kpoker'
+              ? '/images/games/lobby/kpoker.jpeg'
+              : game.id === 'entrance'
+                ? `/images/fav_imgs/${activeGameFilter}.png`
+                : `/images/games/${game.game_code}/cn/${game.id}.png`
+              " :alt="game.name"
+              class="game-card-image w-full h-full object-cover rounded-[10px] md:rounded-[10px] scale-[1.01]" />
             <!-- <div>{{ game.name }}</div> -->
 
             <!-- Loading overlay -->
-            <div
-              v-if="gameLoading === game.id"
-              class="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center rounded-[10px] md:rounded-[10px] z-20"
-            >
+            <div v-if="gameLoading === game.id"
+              class="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center rounded-[10px] md:rounded-[10px] z-20">
               <div class="flex flex-col items-center space-y-2">
                 <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-[#F9B055]"></div>
                 <span class="text-white text-xs font-medium">載入中...</span>
@@ -156,39 +103,25 @@
             <div class="absolute -top-2 md:-top-3 -left-1 md:-left-2 z-10">
               <!-- <img v-if="game.isHot" :src="hotIcon" alt="Hot" class="w-6 h-5 md:w-9 md:h-8" /> -->
               <img v-if="game.isNew" :src="newIcon" alt="New" class="w-6 h-5 md:w-9 md:h-8" />
-              <img
-                v-else-if="game.isSuggest"
-                :src="suggestIcon"
-                alt="Suggest"
-                class="w-6 h-5 md:w-9 md:h-8"
-              />
+              <img v-else-if="game.isSuggest" :src="suggestIcon" alt="Suggest" class="w-6 h-5 md:w-9 md:h-8" />
             </div>
 
             <!-- 最愛按鈕 -->
             <div class="absolute -top-2 md:-top-3 -right-1 md:-right-2 z-10">
-              <button
-                :class="[
-                  'w-6 h-6 md:w-8 md:h-8 flex items-center justify-center rounded-full transition-all duration-300 hover:scale-110',
-                  favoriteLoading === `${game.game_code}_${game.GameID || 'lobby'}`
-                    ? 'opacity-50 cursor-not-allowed'
-                    : 'cursor-pointer',
-                ]"
-                :disabled="favoriteLoading === `${game.game_code}_${game.GameID || 'lobby'}`"
-                @click="toggleFavorite(game, $event)"
-              >
-                <img
-                  :src="
-                    (game.is_favorite !== undefined ? game.is_favorite : game.isFavorite)
-                      ? likedBtn
-                      : likeBtn
-                  "
-                  :alt="
-                    (game.is_favorite !== undefined ? game.is_favorite : game.isFavorite)
-                      ? '已加入最愛'
-                      : '加入最愛'
-                  "
-                  class="w-full h-full object-contain"
-                />
+              <button :class="[
+                'w-6 h-6 md:w-8 md:h-8 flex items-center justify-center rounded-full transition-all duration-300 hover:scale-110',
+                favoriteLoading === `${game.game_code}_${game.GameID || 'lobby'}`
+                  ? 'opacity-50 cursor-not-allowed'
+                  : 'cursor-pointer',
+              ]" :disabled="favoriteLoading === `${game.game_code}_${game.GameID || 'lobby'}`"
+                @click="toggleFavorite(game, $event)">
+                <img :src="(game.is_favorite !== undefined ? game.is_favorite : game.isFavorite)
+                  ? likedBtn
+                  : likeBtn
+                  " :alt="(game.is_favorite !== undefined ? game.is_favorite : game.isFavorite)
+                    ? '已加入最愛'
+                    : '加入最愛'
+                    " class="w-full h-full object-contain" />
               </button>
             </div>
           </div>
@@ -199,8 +132,7 @@
     <!-- 真人遊戲區塊 - 顯示在原本 filteredGames 的位置 -->
     <div v-if="activeCategory === 'live'" class="mt-8 md:mt-8 max-w-[1280px] mx-auto md:px-0">
       <div
-        class="relative overflow-hidden game-cards-container rounded-[28px] ml-[-16px] w-[calc(100%+32px)] md:ml-auto md:w-full"
-      >
+        class="relative overflow-hidden game-cards-container rounded-[28px] ml-[-16px] w-[calc(100%+32px)] md:ml-auto md:w-full">
         <!-- 頂部裝飾線 -->
         <div class="w-full h-1 bg-[#F9B055] mt-1"></div>
 
@@ -208,65 +140,47 @@
           <h2 class="md:text-2xl text-xl font-bold text-gray-800 mb-6 md:mb-6 text-center">
             真人遊戲
           </h2>
-          <div
-            class="grid grid-cols-3 gap-2 md:gap-8 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
-          >
-            <div
-              v-for="(game, index) in liveGames"
-              :key="index"
-              class="relative w-full md:w-[200px] h-[28.5vw] md:h-[200px] cursor-pointer transition-all duration-300"
-              :class="{ 'pointer-events-none opacity-70': gameLoading === game.id }"
-              @click="enterDropdownGame(game)"
-            >
+          <div class="  grid grid-cols-3 gap-2 md:gap-8 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+
+            <div v-for="(game, index) in liveGames" :key="index"
+              class=" relative w-full md:w-[200px] h-[28.5vw] md:h-[200px] cursor-pointer transition-all duration-300"
+              :class="{ 'pointer-events-none opacity-70': gameLoading === game.id }" @click="enterDropdownGame(game)">
+
               <!-- Inner container with white background -->
               <div
-                class="w-full h-full bg-white rounded-[15px] md:rounded-[15px] rounded-[8px] relative"
-              >
+                class="live-game-card w-full h-full bg-white rounded-[15px] md:rounded-[15px] rounded-[8px] relative">
+                <div class="game-card-type">
+                  <div class="button">進入遊戲</div>
+                </div>
                 <!-- Game image -->
-                <img
-                  :src="game.backgroundImage"
-                  :alt="game.name"
-                  class="w-full h-full object-cover rounded-[10px] md:rounded-[10px] rounded-[6px]"
-                />
+                <img :src="game.backgroundImage" :alt="game.name"
+                  class="w-full h-full object-cover rounded-[10px] md:rounded-[10px] rounded-[6px]" />
 
                 <!-- Loading overlay -->
-                <div
-                  v-if="gameLoading === game.id"
-                  class="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center rounded-[10px] md:rounded-[10px] rounded-[6px] z-20"
-                >
+                <div v-if="gameLoading === game.id"
+                  class="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center rounded-[10px] md:rounded-[10px] rounded-[6px] z-20">
                   <div class="flex flex-col items-center space-y-2">
-                    <div
-                      class="animate-spin rounded-full h-8 w-8 border-b-2 border-[#F9B055]"
-                    ></div>
+                    <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-[#F9B055]"></div>
                     <span class="text-white text-xs font-medium">載入中...</span>
                   </div>
                 </div>
 
                 <!-- 最愛按鈕 -->
                 <div class="absolute -top-2 md:-top-3 -right-1 md:-right-2 z-10">
-                  <button
-                    :class="[
-                      'w-6 h-6 md:w-8 md:h-8 flex items-center justify-center rounded-full transition-all duration-300 hover:scale-110',
-                      favoriteLoading === `${game.gameCode}_lobby`
-                        ? 'opacity-50 cursor-not-allowed'
-                        : 'cursor-pointer',
-                    ]"
-                    :disabled="favoriteLoading === `${game.gameCode}_lobby`"
-                    @click="toggleFavoriteDropdown(game, $event)"
-                  >
-                    <img
-                      :src="
-                        (game.is_favorite !== undefined ? game.is_favorite : game.isFavorite)
-                          ? likedBtn
-                          : likeBtn
-                      "
-                      :alt="
-                        (game.is_favorite !== undefined ? game.is_favorite : game.isFavorite)
-                          ? '已加入最愛'
-                          : '加入最愛'
-                      "
-                      class="w-full h-full object-contain"
-                    />
+                  <button :class="[
+                    'w-6 h-6 md:w-8 md:h-8 flex items-center justify-center rounded-full transition-all duration-300 hover:scale-110',
+                    favoriteLoading === `${game.gameCode}_lobby`
+                      ? 'opacity-50 cursor-not-allowed'
+                      : 'cursor-pointer',
+                  ]" :disabled="favoriteLoading === `${game.gameCode}_lobby`"
+                    @click="toggleFavoriteDropdown(game, $event)">
+                    <img :src="(game.is_favorite !== undefined ? game.is_favorite : game.isFavorite)
+                      ? likedBtn
+                      : likeBtn
+                      " :alt="(game.is_favorite !== undefined ? game.is_favorite : game.isFavorite)
+                        ? '已加入最愛'
+                        : '加入最愛'
+                        " class="w-full h-full object-contain" />
                   </button>
                 </div>
               </div>
@@ -279,76 +193,53 @@
     <!-- 體育遊戲區塊 - 顯示在原本 filteredGames 的位置 -->
     <div v-if="activeCategory === 'sports'" class="mt-8 md:mt-8 max-w-[1280px] mx-auto md:px-0">
       <div
-        class="relative overflow-hidden game-cards-container rounded-[28px] ml-[-16px] w-[calc(100%+32px)] md:ml-auto md:w-full"
-      >
+        class="relative overflow-hidden game-cards-container rounded-[28px] ml-[-16px] w-[calc(100%+32px)] md:ml-auto md:w-full">
         <!-- 頂部裝飾線 -->
         <div class="w-full h-1 bg-[#F9B055] mt-1"></div>
 
         <div class="py-8 md:py-8 py-4 px-6 md:px-6 px-3">
-          <h2
-            class="text-2xl md:text-2xl text-xl font-bold text-gray-800 mb-6 md:mb-6 mb-4 text-center"
-          >
+          <h2 class="text-2xl md:text-2xl text-xl font-bold text-gray-800 mb-6 md:mb-6 mb-4 text-center">
             體育遊戲
           </h2>
-          <div
-            class="grid grid-cols-3 gap-2 md:gap-8 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
-          >
-            <div
-              v-for="(game, index) in sportsGames"
-              :key="index"
+          <div class="grid grid-cols-3 gap-2 md:gap-8 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+            <div v-for="(game, index) in sportsGames" :key="index"
               class="relative w-full md:w-[200px] h-[28.5vw] md:h-[200px] bg-white cursor-pointer transition-all duration-300"
-              :class="{ 'pointer-events-none opacity-70': gameLoading === game.id }"
-              @click="enterDropdownGame(game)"
-            >
+              :class="{ 'pointer-events-none opacity-70': gameLoading === game.id }" @click="enterDropdownGame(game)">
               <!-- Inner container with white background -->
               <div
-                class="w-full h-full bg-white rounded-[15px] md:rounded-[15px] rounded-[8px] relative"
-              >
+                class="sports-game-card w-full h-full bg-white rounded-[15px] md:rounded-[15px] rounded-[8px] relative">
+                <div class="game-card-type">
+                  <div class="button">進入遊戲</div>
+                </div>
                 <!-- Game image -->
-                <img
-                  :src="game.backgroundImage"
-                  :alt="game.name"
-                  class="w-full h-full object-cover rounded-[10px] md:rounded-[10px] rounded-[6px]"
-                />
+                <img :src="game.backgroundImage" :alt="game.name"
+                  class="w-full h-full object-cover rounded-[10px] md:rounded-[10px] rounded-[6px]" />
 
                 <!-- Loading overlay -->
-                <div
-                  v-if="gameLoading === game.id"
-                  class="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center rounded-[10px] md:rounded-[10px] rounded-[6px] z-20"
-                >
+                <div v-if="gameLoading === game.id"
+                  class="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center rounded-[10px] md:rounded-[10px] rounded-[6px] z-20">
                   <div class="flex flex-col items-center space-y-2">
-                    <div
-                      class="animate-spin rounded-full h-8 w-8 border-b-2 border-[#F9B055]"
-                    ></div>
+                    <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-[#F9B055]"></div>
                     <span class="text-white text-xs font-medium">載入中...</span>
                   </div>
                 </div>
 
                 <!-- 最愛按鈕 -->
                 <div class="absolute -top-2 md:-top-3 -right-1 md:-right-2 z-10">
-                  <button
-                    :class="[
-                      'w-6 h-6 md:w-8 md:h-8 flex items-center justify-center rounded-full transition-all duration-300 hover:scale-110',
-                      favoriteLoading === `${game.gameCode}_lobby`
-                        ? 'opacity-50 cursor-not-allowed'
-                        : 'cursor-pointer',
-                    ]"
-                    :disabled="favoriteLoading === `${game.gameCode}_lobby`"
-                    @click="toggleFavoriteDropdown(game, $event)"
-                  >
-                    <img
-                      :src="
-                        (game.is_favorite !== undefined ? game.is_favorite : game.isFavorite)
-                          ? likedBtn
-                          : likeBtn
-                      "
-                      :alt="
-                        (game.is_favorite !== undefined ? game.is_favorite : game.isFavorite)
-                          ? '已加入最愛'
-                          : '加入最愛'
-                      "
-                      class="w-full h-full object-contain"
-                    />
+                  <button :class="[
+                    'w-6 h-6 md:w-8 md:h-8 flex items-center justify-center rounded-full transition-all duration-300 hover:scale-110',
+                    favoriteLoading === `${game.gameCode}_lobby`
+                      ? 'opacity-50 cursor-not-allowed'
+                      : 'cursor-pointer',
+                  ]" :disabled="favoriteLoading === `${game.gameCode}_lobby`"
+                    @click="toggleFavoriteDropdown(game, $event)">
+                    <img :src="(game.is_favorite !== undefined ? game.is_favorite : game.isFavorite)
+                      ? likedBtn
+                      : likeBtn
+                      " :alt="(game.is_favorite !== undefined ? game.is_favorite : game.isFavorite)
+                        ? '已加入最愛'
+                        : '加入最愛'
+                        " class="w-full h-full object-contain" />
                   </button>
                 </div>
               </div>
@@ -359,15 +250,10 @@
     </div>
 
     <!-- 進入遊戲前轉帳彈窗（參考錢包中心） -->
-    <div
-      v-if="showGameEntryModal"
+    <div v-if="showGameEntryModal"
       class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[1100]"
-      @click.self="closeGameEntryModal"
-    >
-      <div
-        class="bg-[rgba(22,33,62,.95)] rounded-lg p-6 max-w-md w-full mx-4 border border-[#374151]"
-        @click.stop
-      >
+      @click.self="closeGameEntryModal">
+      <div class="bg-[rgba(22,33,62,.95)] rounded-lg p-6 max-w-md w-full mx-4 border border-[#374151]" @click.stop>
         <h3 class="text-[#F9B055] text-lg font-bold mb-4 text-center">進入遊戲</h3>
         <p class="text-[#b2b7c9] text-sm mb-4 text-center">
           {{ gameEntryPlatformName }} · 請確認餘額或轉點後進入
@@ -389,30 +275,17 @@
         <!-- 轉帳金額輸入 -->
         <div class="py-3">
           <label class="block text-[#999] text-sm mb-2">從主錢包轉入點數（選填，不轉請留空或填 0）</label>
-          <input
-            v-model.number="gameEntryTransferAmount"
-            type="number"
-            step="0.01"
-            min="0"
-            placeholder="請輸入轉點金額"
-            class="w-full px-4 py-3 bg-[#1a1a2e] border border-[#374151] rounded-lg text-white text-sm placeholder-[#666] focus:border-[#F9B055] focus:outline-none"
-          />
+          <input v-model.number="gameEntryTransferAmount" type="number" step="0.01" min="0" placeholder="請輸入轉點金額"
+            class="w-full px-4 py-3 bg-[#1a1a2e] border border-[#374151] rounded-lg text-white text-sm placeholder-[#666] focus:border-[#F9B055] focus:outline-none" />
         </div>
 
         <div class="flex gap-3 mt-4">
-          <button
-            type="button"
-            @click="closeGameEntryModal"
-            class="flex-1 px-4 py-2.5 bg-[#374151] text-white rounded-lg hover:bg-[#4b5563] transition-colors text-sm font-medium"
-          >
+          <button type="button" @click="closeGameEntryModal"
+            class="flex-1 px-4 py-2.5 bg-[#374151] text-white rounded-lg hover:bg-[#4b5563] transition-colors text-sm font-medium">
             取消
           </button>
-          <button
-            type="button"
-            :disabled="gameEntrySubmitting"
-            @click="confirmGameEntry"
-            class="flex-1 px-4 py-2.5 bg-[#d4af37] text-black rounded-lg hover:bg-[#f0c040] transition-colors text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
-          >
+          <button type="button" :disabled="gameEntrySubmitting" @click="confirmGameEntry"
+            class="flex-1 px-4 py-2.5 bg-[#d4af37] text-black rounded-lg hover:bg-[#f0c040] transition-colors text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed">
             {{ gameEntrySubmitting ? '處理中...' : '確認並進入遊戲' }}
           </button>
         </div>
@@ -1138,17 +1011,22 @@ watch(gameFilters, () => {
 })
 </script>
 
-<style scoped>
+<style scoped lang="scss">
 /* 移除所有自定義CSS，完全使用Tailwind */
 
 /* 隱藏滾動條 */
 .scrollbar-hide {
-  -ms-overflow-style: none; /* Internet Explorer 10+ */
-  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none;
+  /* Internet Explorer 10+ */
+  scrollbar-width: none;
+  /* Firefox */
 }
+
 .scrollbar-hide::-webkit-scrollbar {
-  display: none; /* Safari and Chrome */
+  display: none;
+  /* Safari and Chrome */
 }
+
 .category-item.active {
   background-image: url('@/assets/images/category_active_btn_bg.png');
   background-size: cover;
@@ -1165,21 +1043,88 @@ watch(gameFilters, () => {
 }
 
 .filter-btn.filter-btn-active {
-  background: linear-gradient(262deg, #ffd893, #fff1d3, #ffd893);
+  background: #8c5c2e;
   border-radius: 30px;
   border: none;
   box-shadow: 0 2px 3px 0 #d6a960;
+
   /* border-image: linear-gradient(0deg, #f9b055, #fce6b8) 2 2; */
 }
+
+.filter-btn.filter-btn-active span {
+  color: white;
+}
+
 .filter-btn {
-  background: rgba(255, 255, 255, 0.5);
-  border: 1px solid #ffa600;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid #8c5c2e;
 }
 
 .game-card {
-  background-image: url('@/assets/images/game_card_bg.png');
+  background: url('@/assets/images/game_card_bg.png');
   background-size: cover;
+  overflow: hidden;
+
+  &:hover {
+    .game-card-type {
+      opacity: 1;
+
+      .button {
+        opacity: 1;
+        top: 50%;
+      }
+    }
+
+  }
 }
+
+.live-game-card,
+.sports-game-card {
+  &:hover {
+    .game-card-type {
+      opacity: 1;
+      border-radius: 15px;
+
+      .button {
+        opacity: 1;
+        top: 50%;
+      }
+    }
+
+  }
+}
+
+.game-card-type {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 3;
+  background: rgba(9, 22, 41, 0.8);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: all 0.3s ease;
+  opacity: 0;
+
+  .button {
+    padding: .5rem;
+    background: #d4af37;
+    color: black;
+    position: absolute;
+    top: 70%;
+    transform: translateY(-50%);
+    border-radius: 10px;
+    transition: all 0.3s ease;
+    opacity: 0;
+
+  }
+
+}
+
+
 
 .game-cards-container {
   background-image: url('@/assets/images/game_card_container_bg.png');
@@ -1197,6 +1142,7 @@ watch(gameFilters, () => {
     opacity: 0;
     transform: translateY(-20px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -1307,7 +1253,7 @@ watch(gameFilters, () => {
   }
 
   /* 強制手機版分類項目在同一行 */
-  .category-container > div {
+  .category-container>div {
     flex-wrap: nowrap !important;
     overflow-x: auto;
   }
@@ -1318,7 +1264,7 @@ watch(gameFilters, () => {
   }
 
   /* 手機版遊戲篩選器同一行顯示 */
-  .game-filter-container > div {
+  .game-filter-container>div {
     flex-wrap: nowrap !important;
     overflow-x: auto;
   }
