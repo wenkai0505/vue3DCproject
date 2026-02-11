@@ -103,6 +103,12 @@ const router = createRouter({
           meta: { requiresAuth: true },
         },
         {
+          path: 'activity-bonus-records',
+          name: 'user-center-activity-bonus-records',
+          component: () => import('../views/ActivityBonusRecordsView.vue'),
+          meta: { requiresAuth: true },
+        },
+        {
           path: 'referral',
           name: 'user-center-referral',
           component: () => import('../views/ReferralCenterView.vue'),

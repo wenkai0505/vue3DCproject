@@ -68,18 +68,24 @@
     </div>
 
     <!-- Game Cards Section -->
-    <div v-if="activeCategory !== 'live' && activeCategory !== 'sports'"
-      class="mt-8 md:mt-8 max-w-[1280px] mx-auto px-0 md:px-0">
-      <div class="grid grid-cols-2 gap-2 md:gap-8 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
-        <div v-for="game in filteredGames" :key="game.id"
-          class="relative w-full md:w-[200px] h-[44.5vw] md:h-[200px] p-[6px] md:p-[10px] cursor-pointer transition-all duration-300 game-card rounded-[30px]"
-          :class="{ 'pointer-events-none opacity-70': gameLoading === game.id }" @click="enterGame(game)">
-          <div class="game-card-type">
-            <div class="button">進入遊戲</div>
-          </div>
+    <div
+      v-if="activeCategory !== 'live' && activeCategory !== 'sports'"
+      class="mt-8 md:mt-8 max-w-[1280px] mx-auto px-0 md:px-0"
+    >
+      <div
+        class="grid grid-cols-2 gap-2 md:gap-8 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6"
+      >
+        <div
+          v-for="game in filteredGames"
+          :key="game.id"
+          class="relative w-full md:w-[200px] p-[6px] md:p-[10px] cursor-pointer transition-all duration-300 game-card rounded-[30px] flex flex-col gap-2"
+          :class="{ 'pointer-events-none opacity-70': gameLoading === game.id }"
+          @click="enterGame(game)"
+        >
           <!-- Inner container with white background -->
-          <div class="w-full h-full bg-white rounded-[15px] md:rounded-[15px] rounded-[8px] relative">
-
+          <div
+            class="w-full h-[44.5vw] md:h-[200px] bg-white rounded-[15px] md:rounded-[15px] rounded-[8px] relative"
+          >
             <!-- Game image -->
             <img :src="game.game_code === 'kpoker'
               ? '/images/games/lobby/kpoker.jpeg'
@@ -125,6 +131,9 @@
               </button>
             </div>
           </div>
+          <p class="text-center text-[20px] md:text-md font-semibold text-[#f9b055] truncate">
+            {{ game.name }}
+          </p>
         </div>
       </div>
     </div>
@@ -272,21 +281,73 @@
           <span v-else class="text-white font-medium">TWD {{ (gameEntryThirdBalance / 10).toFixed(2) }}</span>
         </div>
 
-        <!-- 轉帳金額輸入 -->
+        <!-- 轉出來源選單 -->
         <div class="py-3">
-          <label class="block text-[#999] text-sm mb-2">從主錢包轉入點數（選填，不轉請留空或填 0）</label>
-          <input v-model.number="gameEntryTransferAmount" type="number" step="0.01" min="0" placeholder="請輸入轉點金額"
-            class="w-full px-4 py-3 bg-[#1a1a2e] border border-[#374151] rounded-lg text-white text-sm placeholder-[#666] focus:border-[#F9B055] focus:outline-none" />
+          <label class="block text-[#999] text-sm mb-2">轉出來源</label>
+          <CustomSelect
+            v-model="gameEntryTransferSource"
+            :options="gameEntryTransferSourceOptions"
+            placeholder="選擇轉出來源"
+          />
         </div>
 
-        <div class="flex gap-3 mt-4">
-          <button type="button" @click="closeGameEntryModal"
-            class="flex-1 px-4 py-2.5 bg-[#374151] text-white rounded-lg hover:bg-[#4b5563] transition-colors text-sm font-medium">
+        <!-- 轉點金額 -->
+        <div class="py-3">
+          <div class="flex items-center justify-between mb-2">
+            <label class="text-[#999] text-sm">轉點金額</label>
+            <span class="text-[#777] text-xs">可用：TWD {{ maxTransferableLabel }}</span>
+          </div>
+          <div class="flex flex-wrap gap-2 mb-3">
+            <button
+              v-for="value in quickTransferAmounts"
+              :key="value"
+              type="button"
+              class="px-3 py-2 bg-[#374151] text-white text-xs rounded-lg font-medium hover:bg-[#4b5563] transition-colors"
+              @click="handleQuickAmount(value)"
+            >
+              +{{ value }}
+            </button>
+            <button
+              type="button"
+              class="px-3 py-2 bg-[#d4af37] text-black text-xs rounded-lg font-medium hover:bg-[#f0c040] transition-colors"
+              @click="handleQuickAmount('max')"
+            >
+              全部
+            </button>
+          </div>
+          <input
+            v-model.number="gameEntryTransferAmount"
+            type="number"
+            step="0.01"
+            min="0"
+            placeholder="請輸入轉點金額"
+            class="w-full px-4 py-3 bg-[#1a1a2e] border border-[#374151] rounded-lg text-white text-sm placeholder-[#666] focus:border-[#F9B055] focus:outline-none"
+          />
+        </div>
+
+        <div class="flex gap-3 mt-4 flex-wrap">
+          <button
+            type="button"
+            :disabled="maxTransferable === 0"
+            @click="handleOneClickRetrieve"
+            class="flex-1 px-4 py-2.5 bg-[#374151] text-white rounded-lg hover:bg-[#4b5563] transition-colors text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            一鍵取回
+          </button>
+          <button
+            type="button"
+            @click="closeGameEntryModal"
+            class="flex-1 px-4 py-2.5 bg-[#374151] text-white rounded-lg hover:bg-[#4b5563] transition-colors text-sm font-medium"
+          >
             取消
           </button>
-          <button type="button" :disabled="gameEntrySubmitting" @click="confirmGameEntry"
-            class="flex-1 px-4 py-2.5 bg-[#d4af37] text-black rounded-lg hover:bg-[#f0c040] transition-colors text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed">
-            {{ gameEntrySubmitting ? '處理中...' : '確認並進入遊戲' }}
+          <button
+            type="button"
+            :disabled="gameEntrySubmitting"
+            @click="confirmGameEntry"
+            class="flex-1 px-4 py-2.5 bg-[#d4af37] text-black rounded-lg hover:bg-[#f0c040] transition-colors text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {{ gameEntrySubmitting ? '處理中...' : '進入遊戲' }}
           </button>
         </div>
       </div>
@@ -302,6 +363,7 @@ import {
   userFavoriteThirdGameManage,
   getUserPlayerThirdGame,
   userIncBalanceThirdGame,
+  userDecBalanceThirdGame,
   getUserFind,
   type GameMenu,
   type GameProvider,
@@ -309,6 +371,7 @@ import {
 } from '@/lib/frontend_api'
 import { useUserStore } from '@/stores/user'
 import { useThirdPartyWalletStore } from '@/stores/thirdPartyWallet'
+import CustomSelect from '@/components/CustomSelect.vue'
 import { formatMoney } from '@/lib/utils'
 import categoryHot from '@/assets/images/category_hot.png'
 import category7 from '@/assets/images/category_7.png'
@@ -405,7 +468,75 @@ const pendingGameEntry = ref<{
 const gameEntryThirdBalance = ref(0)
 const gameEntryBalanceLoading = ref(false)
 const gameEntryTransferAmount = ref<number | string>('')
+const gameEntryTransferSource = ref('center')
+const entrySourceBalances = ref<Record<string, number>>({})
+const entrySourceBalanceLoading = ref<Record<string, boolean>>({})
+const quickTransferAmounts = [500, 1000, 5000, 10000]
 const gameEntrySubmitting = ref(false)
+
+const centerWalletNumericBalance = computed(() => Number(userStore.userData?.gold ?? 0) / 1000)
+
+const setEntrySourceBalance = (company: string, balance: number) => {
+  entrySourceBalances.value = {
+    ...entrySourceBalances.value,
+    [company]: balance,
+  }
+}
+
+const setEntrySourceLoading = (company: string, loading: boolean) => {
+  entrySourceBalanceLoading.value = {
+    ...entrySourceBalanceLoading.value,
+    [company]: loading,
+  }
+}
+
+const formatEntrySourceLabel = (value: string, baseLabel: string) => {
+  if (value === 'center') {
+    return baseLabel
+  }
+
+  const isLoading = entrySourceBalanceLoading.value[value]
+  const balance = entrySourceBalances.value[value]
+  const balanceLabel = isLoading
+    ? '加載中'
+    : balance !== undefined
+    ? balance.toFixed(2)
+    : '未加載'
+
+  return `${baseLabel}（餘額: ${balanceLabel}）`
+}
+
+const gameEntryTransferSourceOptions = computed(() => {
+  const options = [{ value: 'center', label: formatEntrySourceLabel('center', '中心錢包') }]
+  if (!gameMenuData.value) return options
+
+  const targetGameCode = pendingGameEntry.value?.gameCode
+  const seen = new Set<string>()
+
+  Object.values(gameMenuData.value).forEach((categoryProviders) => {
+    Object.values(categoryProviders as Record<string, GameProvider>).forEach((provider) => {
+      if (!provider.game_code) return
+      if (provider.game_code === targetGameCode) return
+      if (seen.has(provider.game_code)) return
+      seen.add(provider.game_code)
+      options.push({
+        value: provider.game_code,
+        label: formatEntrySourceLabel(provider.game_code, provider.name),
+      })
+    })
+  })
+
+  return options
+})
+
+const maxTransferable = computed(() => {
+  if (gameEntryTransferSource.value === 'center') {
+    return Math.max(centerWalletNumericBalance.value, 0)
+  }
+  return Math.max(entrySourceBalances.value[gameEntryTransferSource.value] ?? 0, 0)
+})
+
+const maxTransferableLabel = computed(() => maxTransferable.value.toFixed(2))
 
 const centerWalletBalanceForEntry = computed(() => {
   return String(userStore.userData?.gold ?? 0)
@@ -543,13 +674,15 @@ const openGameEntryModal = async (gameCode: string, gameId?: string, isLobby?: b
   pendingGameEntry.value = { gameCode, gameId, isLobby: !!isLobby, platformName }
   showGameEntryModal.value = true
   gameEntryTransferAmount.value = ''
+  gameEntryTransferSource.value = 'center'
   gameEntryThirdBalance.value = 0
   gameEntryBalanceLoading.value = true
   try {
     const response = await getUserPlayerThirdGame(gameCode)
-    if (response.status === 0 && response.data?.player_info) {
-      gameEntryThirdBalance.value = response.data.player_info.balance ?? 0
-    }
+  if (response.status === 0 && response.data?.player_info) {
+    gameEntryThirdBalance.value = response.data.player_info.balance ?? 0
+    setEntrySourceBalance(gameCode, (response.data.player_info.balance ?? 0) / 10)
+  }
   } catch (e) {
     console.error('取得三方餘額失敗', e)
   } finally {
@@ -561,12 +694,139 @@ const closeGameEntryModal = () => {
   showGameEntryModal.value = false
   pendingGameEntry.value = null
   gameEntryTransferAmount.value = ''
+  gameEntryTransferSource.value = 'center'
+}
+
+const loadEntrySourceBalance = async (company: string) => {
+  if (!company || company === 'center') return
+  if (entrySourceBalanceLoading.value[company]) return
+
+  setEntrySourceLoading(company, true)
+
+  try {
+    const response = await getUserPlayerThirdGame(company)
+  if (response.status === 0 && response.data?.player_info) {
+    setEntrySourceBalance(company, (response.data.player_info.balance ?? 0) / 10)
+  } else {
+    setEntrySourceBalance(company, 0)
+  }
+  } catch (error) {
+    console.error('取得平台餘額失敗:', error)
+    setEntrySourceBalance(company, 0)
+  } finally {
+    setEntrySourceLoading(company, false)
+  }
+}
+
+const prefetchEntrySourceBalances = async () => {
+  for (const option of gameEntryTransferSourceOptions.value) {
+    if (!option.value || option.value === 'center') continue
+    await loadEntrySourceBalance(option.value)
+  }
+}
+
+watch(
+  () => gameEntryTransferSource.value,
+  (source) => {
+    if (source && source !== 'center') {
+      loadEntrySourceBalance(source)
+    }
+  },
+)
+
+watch(
+  showGameEntryModal,
+  (visible) => {
+    if (visible) {
+      void prefetchEntrySourceBalances()
+    }
+  },
+)
+
+const handleQuickAmount = (value: number | 'max') => {
+  const maxAmount = maxTransferable.value
+  if (value === 'max') {
+    if (maxAmount <= 0) return
+    gameEntryTransferAmount.value = Number(maxAmount.toFixed(2))
+    return
+  }
+
+  const current = Number(gameEntryTransferAmount.value) || 0
+  const nextAmount = Math.min(current + value, maxAmount)
+  gameEntryTransferAmount.value = Number(nextAmount.toFixed(2))
+}
+
+const handleOneClickRetrieve = async () => {
+  if (gameEntrySubmitting.value) return
+  const companiesWithBalance = Object.entries(entrySourceBalances.value)
+    .filter(([company, balance]) => company !== 'center' && balance > 0)
+    .map(([company]) => company)
+
+  if (!companiesWithBalance.length) {
+    push.warning('沒有可取回的餘額')
+    return
+  }
+
+  gameEntrySubmitting.value = true
+  const errors: string[] = []
+  let totalRetrieved = 0
+
+  try {
+    for (const company of companiesWithBalance) {
+      const balance = entrySourceBalances.value[company] ?? 0
+      if (balance <= 0) continue
+
+      const response = await userDecBalanceThirdGame(company, balance * 1000)
+      if (response.status !== 0) {
+        errors.push(`${company}: ${response.desc}`)
+        continue
+      }
+
+      thirdPartyWalletStore.handleTransferFromThirdParty(company, balance)
+      entrySourceBalances.value[company] = 0
+      totalRetrieved += balance
+    }
+
+    if (totalRetrieved > 0) {
+      push.success(`已將 ${totalRetrieved.toFixed(2)} 轉回中心錢包`)
+    }
+
+    if (errors.length) {
+      push.error(`以下平台取回失敗：${errors.join('; ')}`)
+    }
+
+    await updateUserInfo()
+  } catch (error) {
+    console.error('一鍵取回失敗:', error)
+    push.error('一鍵取回失敗，請稍後再試')
+  } finally {
+    gameEntrySubmitting.value = false
+  }
+}
+
+const updateUserInfo = async () => {
+  try {
+    const response = await getUserFind()
+    if (response.status === 0 && response.data) {
+      userStore.updateUserDataFromFind(response.data)
+    } else {
+      console.error('獲取用戶資訊失敗:', response.desc)
+    }
+  } catch (error) {
+    console.error('獲取用戶資訊失敗:', error)
+  }
 }
 
 // 確認轉帳並進入遊戲（先轉帳再呼叫 user_login_third_game）
 const confirmGameEntry = async () => {
   const entry = pendingGameEntry.value
   if (!entry) return
+
+  const amount = Number(gameEntryTransferAmount.value) || 0
+  if (amount > 0 && amount > maxTransferable.value) {
+    push.error('轉點金額超過可用餘額')
+    return
+  }
 
   gameEntrySubmitting.value = true
   let newWindow: Window | null = null
@@ -576,22 +836,48 @@ const confirmGameEntry = async () => {
   }
 
   try {
-    const amount = Number(gameEntryTransferAmount.value) || 0
     if (amount > 0) {
-      const response = await userIncBalanceThirdGame(entry.gameCode, amount * 1000)
-      if (response.status !== 0) {
-        push.error(response.desc || '轉點失敗')
-        gameEntrySubmitting.value = false
-        return
+      const scaledAmount = amount * 1000
+      if (gameEntryTransferSource.value === 'center') {
+        const response = await userIncBalanceThirdGame(entry.gameCode, scaledAmount)
+        if (response.status !== 0) {
+          push.error(response.desc || '轉點失敗')
+          return
+        }
+        push.success('轉點成功')
+        thirdPartyWalletStore.handleTransferToThirdParty(entry.gameCode, amount)
+        entrySourceBalances.value[entry.gameCode] =
+          (entrySourceBalances.value[entry.gameCode] ?? 0) + amount
+      } else {
+        const sourceCompany = gameEntryTransferSource.value
+        const withdrawResponse = await userDecBalanceThirdGame(sourceCompany, scaledAmount)
+        if (withdrawResponse.status !== 0) {
+          push.error(withdrawResponse.desc || '轉點失敗')
+          return
+        }
+        thirdPartyWalletStore.handleTransferFromThirdParty(sourceCompany, amount)
+        entrySourceBalances.value[sourceCompany] = Math.max(
+          (entrySourceBalances.value[sourceCompany] ?? 0) - amount,
+          0,
+        )
+
+        const depositResponse = await userIncBalanceThirdGame(entry.gameCode, scaledAmount)
+        if (depositResponse.status !== 0) {
+          push.error(depositResponse.desc || '轉點失敗')
+          thirdPartyWalletStore.handleTransferToThirdParty(sourceCompany, amount)
+          entrySourceBalances.value[sourceCompany] =
+            (entrySourceBalances.value[sourceCompany] ?? 0) + amount
+          await updateUserInfo()
+          return
+        }
+        push.success('轉點成功')
+        thirdPartyWalletStore.handleTransferToThirdParty(entry.gameCode, amount)
+        entrySourceBalances.value[entry.gameCode] =
+          (entrySourceBalances.value[entry.gameCode] ?? 0) + amount
       }
-      push.success('轉點成功')
-      thirdPartyWalletStore.handleTransferToThirdParty(entry.gameCode, amount)
-      try {
-        const findRes = await getUserFind()
-        if (findRes.status === 0 && findRes.data) userStore.updateUserDataFromFind(findRes.data)
-      } catch {
-        // 忽略更新餘額失敗
-      }
+
+      await updateUserInfo()
+      await loadEntrySourceBalance(entry.gameCode)
     }
 
     const deviceType = isMobile() ? 'mobile' : 'pc'
@@ -620,6 +906,7 @@ const confirmGameEntry = async () => {
     if (newWindow && !newWindow.closed) newWindow.close()
   } finally {
     gameEntrySubmitting.value = false
+    gameEntryTransferAmount.value = ''
   }
 }
 

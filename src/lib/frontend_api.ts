@@ -1353,6 +1353,88 @@ export const getActivityCampaignDetail = (
   })
 }
 
+// 活動獎金申請相關類型定義
+export interface ActivityBonusRequestPayload {
+  activity_id: number
+  user_remark?: string
+  image_urls?: string
+}
+
+export interface ActivityBonusRequestResponse {
+  status: number
+  desc: string
+  data: {
+    id: number
+    activity_id: number
+    uid: number
+    status: number
+    status_text: string
+    user_remark: string
+    activity_title: string
+    requested_at: string
+  }
+}
+
+export interface ActivityBonusListItem {
+  id: number
+  activity_id: number
+  status: number
+  status_text: string
+  user_remark: string
+  image_urls: string
+  grant_amount: number
+  requested_at: string
+  verified_at: string | null
+  activity_title: string
+  picture_pc: string | null
+  picture_mobile: string | null
+  created_at: string
+}
+
+export interface ActivityBonusListResponse {
+  status: number
+  desc: string
+  data: {
+    total: number
+    page: number
+    limit: number
+    list: ActivityBonusListItem[]
+  }
+}
+
+// 提交活動獎金申請
+export const submitActivityBonusRequest = (
+  payload: ActivityBonusRequestPayload,
+): Promise<ActivityBonusRequestResponse> => {
+  return frontendApi.get('/api.php', {
+    params: {
+      request: 'activity_bonus_request',
+      activity_id: payload.activity_id,
+      user_remark: payload.user_remark || '',
+      image_urls: payload.image_urls || '',
+    },
+  })
+}
+
+// 獲取用戶活動獎金申請記錄
+export const getActivityBonusList = (
+  page: number = 1,
+  limit: number = 10,
+  status?: number,
+): Promise<ActivityBonusListResponse> => {
+  const params: Record<string, string | number> = {
+    request: 'activity_bonus_list',
+    page,
+    limit,
+  }
+  if (status) {
+    params.status = status
+  }
+  return frontendApi.get('/api.php', {
+    params,
+  })
+}
+
 // VIP等級配置相關類型定義
 export interface VipLevelConfig {
   id: number
