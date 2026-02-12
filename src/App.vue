@@ -227,7 +227,7 @@ const showSelectBox = ref(false)
 const selectBoxItems = [
   {
     text: '存款',
-    icon: new URL('./assets/images/sleicon2.png', import.meta.url).href,
+    icon: new URL('./assets/images/sleicon11.png', import.meta.url).href,
     path: '/user-center/deposit',
   },
   {
