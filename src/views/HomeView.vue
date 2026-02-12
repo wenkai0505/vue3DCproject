@@ -208,15 +208,15 @@ const openAnnouncementModal = (announcement: FrontendAnnouncement | null) => {
   min-height: 100vh;
   background-color: rgba(252, 247, 225, 1);
   // background-image: url('@/assets/images/home_bg.png');
-  background-repeat: repeat;
+
 }
 
 @media (max-width: 768px) {
   .home {
     padding: 0;
     margin: 0;
-    background-image: url('@/assets/images/home_bg_mobile.png');
-    background-size: contain;
+    background-color: rgba(252, 247, 225, 1);
+    // background-image: url('@/assets/images/home_bg_mobile.png');
   }
 }
 
