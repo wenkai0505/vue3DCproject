@@ -578,7 +578,7 @@ const categories: Category[] = [
     activeIcon: categoryTicketActive,
     apiKey: 'L',
   },
-  { id: 'poker', name: '棋牌', icon: categoryPoke, activeIcon: categoryPokeActive, apiKey: 'P' },
+  // { id: 'poker', name: '棋牌', icon: categoryPoke, activeIcon: categoryPokeActive, apiKey: 'P' },
   { id: 'fishing', name: '捕魚', icon: categoryFish, activeIcon: categoryFishActive, apiKey: 'F' },
 ]
 
