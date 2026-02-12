@@ -108,15 +108,20 @@ const vipConfigs = ref<VipLevelConfig[]>([])
 //   return vipConfigs.value.find((config) => config.vip_level == userData.value.vip_level)
 // })
 
-// 獲取VIP等級名稱 - 從配置中獲取或使用預設值
+// 獲取VIP等級名稱 - 優先使用API返回的名稱，或從配置中獲取，最後使用預設值
 const getVipLevelName = (level: number): string => {
-  // 首先嘗試從 VIP 配置中獲取名稱
+  // 優先使用 API 返回的 VIP 等級名稱
+  if (userData.value.vip_level_name && userData.value.vip_level === level) {
+    return userData.value.vip_level_name
+  }
+
+  // 其次嘗試從 VIP 配置列表中獲取名稱
   const config = vipConfigs.value.find((config) => config.vip_level === level)
   if (config && config.title) {
     return config.title
   }
 
-  // 如果配置中沒有，使用預設名稱
+  // 如果都沒有，使用預設名稱（作為最後的備選方案）
   const vipNames: Record<number, string> = {
     1: '普通會員',
     2: '銅牌會員',
