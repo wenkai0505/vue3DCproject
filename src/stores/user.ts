@@ -54,6 +54,11 @@ export const useUserStore = defineStore(
       return userData.value?.account_name || ''
     })
 
+    //計算屬性：用戶等級
+    const userVipLavel = computed(() => {
+      return userData.value?.vip_level || 0
+    })
+
     // 計算屬性：用戶餘額（格式化顯示）
     const userBalance = computed(() => {
       if (!userData.value?.gold) return '$ 0.00'
@@ -196,6 +201,7 @@ export const useUserStore = defineStore(
       shouldShowAuthModal,
       authModalDefaultTab,
       shouldCloseAnnouncementModal,
+      userVipLavel,
       setUserData,
       setSystemSettings,
       clearSystemSettings,
