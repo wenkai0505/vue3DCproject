@@ -68,20 +68,15 @@
     </div>
 
     <!-- Game Cards Section -->
-    <div
-      v-if="activeCategory !== 'live' && activeCategory !== 'sports'"
-      class="mt-8 md:mt-8 max-w-[1280px] mx-auto px-0 md:px-0"
-    >
-      <div
-        class="grid grid-cols-2 gap-2 md:gap-8 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6"
-      >
-        <div
-          v-for="game in filteredGames"
-          :key="game.id"
-          class="relative w-full md:w-[200px] p-[6px] md:p-[10px] cursor-pointer transition-all duration-300 game-card rounded-[30px] flex flex-col gap-2"
-          :class="{ 'pointer-events-none opacity-70': gameLoading === game.id }"
-          @click="enterGame(game)"
-        >
+    <div v-if="activeCategory !== 'live' && activeCategory !== 'sports'"
+      class="mt-8 md:mt-8 max-w-[1280px] mx-auto px-0 md:px-0">
+      <div class="grid grid-cols-2 gap-2 md:gap-8 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+        <div v-for="game in filteredGames" :key="game.id"
+          class="relative w-full md:w-[200px] h-[44.5vw] md:h-[200px] p-[6px] md:p-[10px] cursor-pointer transition-all duration-300 game-card rounded-[30px]"
+          :class="{ 'pointer-events-none opacity-70': gameLoading === game.id }" @click="enterGame(game)">
+          <!-- <div class="game-card-type">
+            <div class="button">進入遊戲</div>
+          </div> -->
           <!-- Inner container with white background -->
           <div
             class="w-full h-[44.5vw] md:h-[200px] bg-white rounded-[15px] md:rounded-[15px] rounded-[8px] relative"
@@ -158,9 +153,9 @@
               <!-- Inner container with white background -->
               <div
                 class="live-game-card w-full h-full bg-white rounded-[15px] md:rounded-[15px] rounded-[8px] relative">
-                <div class="game-card-type">
+                <!-- <div class="game-card-type">
                   <div class="button">進入遊戲</div>
-                </div>
+                </div> -->
                 <!-- Game image -->
                 <img :src="game.backgroundImage" :alt="game.name"
                   class="w-full h-full object-cover rounded-[10px] md:rounded-[10px] rounded-[6px]" />
@@ -217,9 +212,9 @@
               <!-- Inner container with white background -->
               <div
                 class="sports-game-card w-full h-full bg-white rounded-[15px] md:rounded-[15px] rounded-[8px] relative">
-                <div class="game-card-type">
+                <!-- <div class="game-card-type">
                   <div class="button">進入遊戲</div>
-                </div>
+                </div> -->
                 <!-- Game image -->
                 <img :src="game.backgroundImage" :alt="game.name"
                   class="w-full h-full object-cover rounded-[10px] md:rounded-[10px] rounded-[6px]" />
@@ -1351,8 +1346,12 @@ watch(gameFilters, () => {
   background: url('@/assets/images/game_card_bg.png');
   background-size: cover;
   overflow: hidden;
+  transition: all 0.3s ease;
+
 
   &:hover {
+    transform: scale(1.1);
+
     .game-card-type {
       opacity: 1;
 
@@ -1365,9 +1364,16 @@ watch(gameFilters, () => {
   }
 }
 
+
+
+
 .live-game-card,
 .sports-game-card {
+  transition: all 0.3s ease;
+
   &:hover {
+    transform: scale(1.1);
+
     .game-card-type {
       opacity: 1;
       border-radius: 15px;

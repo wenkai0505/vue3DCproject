@@ -51,7 +51,7 @@
               {{ userStore.userName }}
               <!-- vip等級 -->
               <div class="vip-level">
-                <img :src="vipLevelImages[7]" />
+                <img :src="vipLevelImages[userStore.userVipLavel as keyof typeof vipLevelImages]" />
               </div>
             </div>
             <div @click="refreshUserData"
@@ -179,6 +179,8 @@ const vipLevelImages = {
 
 const router = useRouter()
 const userStore = useUserStore()
+
+
 
 const isAuthModalVisible = ref(false)
 const authModalTab = ref<'login' | 'register'>('login')
@@ -371,6 +373,7 @@ const refreshUserData = async () => {
       if (response.status === 0) {
         userStore.updateUserDataFromFind(response.data)
         console.log('用戶資料已更新')
+
       }
     } catch (error) {
       console.warn('刷新用戶資料失敗:', error)
@@ -450,6 +453,7 @@ const handleNavClick = (path: string) => {
 
   navigateTo(path)
 }
+
 
 
 </script>

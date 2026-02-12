@@ -206,8 +206,8 @@ const openAnnouncementModal = (announcement: FrontendAnnouncement | null) => {
 <style scoped lang="scss">
 .home {
   min-height: 100vh;
-  background-color: #f5f5f5;
-  background-image: url('@/assets/images/home_bg.png');
+  background-color: rgba(252, 247, 225, 1);
+  // background-image: url('@/assets/images/home_bg.png');
   background-repeat: repeat;
 }
 

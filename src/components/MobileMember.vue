@@ -8,17 +8,11 @@
 
         <!-- 登入註冊按鈕 -->
         <div class="login-buttons">
-          <button
-            @click="openAuthModal('register')"
-            class="register-btn flex items-center justify-center"
-          >
+          <button @click="openAuthModal('register')" class="register-btn flex items-center justify-center">
             <img src="@/assets/images/light_btn_mobile.png" alt="註冊" />
             <span class="text-[#93571F] text-[16px] relative z-10">註冊</span>
           </button>
-          <button
-            @click="openAuthModal('login')"
-            class="login-btn flex items-center justify-center"
-          >
+          <button @click="openAuthModal('login')" class="login-btn flex items-center justify-center">
             <img src="@/assets/images/gold_btn_mobile.png" alt="登入" />
             <span class="text-black text-[16px] relative z-10">登入</span>
           </button>
@@ -48,11 +42,8 @@
 
               <!-- VIP等級 -->
               <div class="vip-info">
-                <img
-                  :src="vipBadgeImages[userData.vip_level || 1]"
-                  :alt="`VIP ${userData.vip_level || 1}`"
-                  class="vip-badge"
-                />
+                <img :src="vipBadgeImages[userData.vip_level || 1]" :alt="`VIP ${userData.vip_level || 1}`"
+                  class="vip-badge" />
                 <span class="vip-name">{{ getVipLevelName(userData.vip_level || 1) }}</span>
               </div>
             </div>
@@ -62,11 +53,7 @@
           <div class="member-actions">
             <!-- 交易記錄按鈕 -->
             <button @click="goToTransactions" class="action-btn transaction-btn">
-              <img
-                src="@/assets/images/member_transaction_icon.png"
-                alt="交易記錄"
-                class="action-icon"
-              />
+              <img src="@/assets/images/member_transaction_icon.png" alt="交易記錄" class="action-icon" />
               <span class="action-text">交易記錄</span>
             </button>
 
