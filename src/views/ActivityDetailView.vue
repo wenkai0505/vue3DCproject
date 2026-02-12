@@ -15,7 +15,10 @@
       <div v-else class="detail-card">
         <div class="detail-header">
           <span class="detail-title">{{ campaign.title }}</span>
-          <n-button size="small" secondary @click="goBack">返回</n-button>
+          <div class="detail-header-actions">
+            <button class="apply-btn" @click="goApply">申請獎金</button>
+            <n-button size="small" secondary @click="goBack">返回</n-button>
+          </div>
         </div>
         <div class="detail-body" v-html="campaign.content || '<p>內容尚在建置中。</p>'"></div>
       </div>
@@ -70,6 +73,10 @@ const goBack = () => {
   }
 }
 
+const goApply = () => {
+  router.push('/user-center/activity-bonus-records')
+}
+
 onMounted(() => {
   fetchDetail()
 })
@@ -122,6 +129,38 @@ onMounted(() => {
 .detail-title {
   font-size: 24px;
   font-weight: 600;
+}
+
+.detail-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.apply-btn {
+  width: 150px;
+  height: 48px;
+  min-width: 140px;
+  background-image: url('/src/assets/images/transfer-submit-btn.png');
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  border: none;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.2s ease, filter 0.2s ease;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+.apply-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.05);
 }
 
 .detail-body {

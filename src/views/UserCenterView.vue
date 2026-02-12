@@ -211,6 +211,13 @@ const menuItems = [
     activeIcon: entryShopActive,
   },
   {
+    name: 'activity-bonus-records',
+    label: '獎金申請紀錄',
+    route: '/user-center/activity-bonus-records',
+    icon: entryTask,
+    activeIcon: entryTaskActive,
+  },
+  {
     name: 'referral',
     label: '推薦中心',
     route: '/user-center/referral',
