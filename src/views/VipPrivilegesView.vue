@@ -190,14 +190,14 @@
                   <div class="vip-requirement border-r border-[#977B48] pr-2 text-center">
                     <span class="text-[#977B48]">{{
                       formatAmount(level.turnover_requirement)
-                      }}</span>
+                    }}</span>
                     <br />
                     <span class="text-[#977B48]">流水要求</span>
                   </div>
                   <div class="vip-requirement pl-2 text-center">
                     <span class="text-[#977B48]">{{
                       formatAmount(level.deposit_requirement)
-                      }}</span>
+                    }}</span>
                     <br />
                     <span class="text-[#977B48]">存款要求</span>
                   </div>
@@ -219,8 +219,14 @@
 
         <!-- 手機版 -->
         <div class="md:hidden">
-          <div class="vip-mobile-carousel overflow-hidden relative">
-            <div class="flex items-center justify-center">
+          <div class="vip-mobile-carousel overflow-hidden relative" @touchstart="handleTouchStart"
+            @touchmove="handleTouchMove" @touchend="handleTouchEnd"
+            :style="{ cursor: isDragging ? 'grabbing' : 'grab' }">
+
+            <!-- 添加拖动视觉反馈 -->
+            <div class="flex items-center justify-center transition-transform duration-300" :style="{
+              transform: isDragging ? `translateX(${dragOffset}px)` : 'translateX(0)'
+            }">
               <div v-for="(level, index) in visibleLevels" :key="level.vip_level" :class="[
                 'vip-mobile-card transition-all duration-300',
                 index === 1 ? 'active' : 'inactive',
@@ -235,14 +241,14 @@
                     <div class="vip-requirement border-r border-[#977B48] pr-2 text-center">
                       <span class="text-[#977B48]">{{
                         formatAmount(level.turnover_requirement)
-                        }}</span>
+                      }}</span>
                       <br />
                       <span class="text-[#977B48]">流水要求</span>
                     </div>
                     <div class="vip-requirement pl-2 text-center">
                       <span class="text-[#977B48]">{{
                         formatAmount(level.deposit_requirement)
-                        }}</span>
+                      }}</span>
                       <br />
                       <span class="text-[#977B48]">存款要求</span>
                     </div>
@@ -438,6 +444,68 @@ const nextLevel = () => {
     currentLevelIndex.value = 0
   }
 }
+
+// 手機版觸屏滑動
+const touchStartX = ref(0)
+const touchEndX = ref(0)
+const isDragging = ref(false)
+const dragOffset = ref(0)
+const hasDragged = ref(false)
+
+
+
+// 開始觸屏
+const handleTouchStart = (e: TouchEvent) => {
+  touchStartX.value = e.touches[0].clientX
+  isDragging.value = true
+  hasDragged.value = false
+}
+
+// 觸屏移動
+const handleTouchMove = (e: TouchEvent) => {
+  if (!isDragging.value) return
+
+  touchEndX.value = e.touches[0].clientX
+  dragOffset.value = touchEndX.value - touchStartX.value
+
+  if (Math.abs(dragOffset.value) > 10) {
+    hasDragged.value = true
+    e.preventDefault()
+  }
+}
+
+// 觸屏結束
+const handleTouchEnd = () => {
+  if (!isDragging.value) return
+
+  const swipeThreshold = 50
+  const diff = touchEndX.value - touchStartX.value
+
+  // 只有真正拖動，且滑動距離超過，才執行切換
+  if (hasDragged.value && Math.abs(diff) > swipeThreshold) {
+    if (diff > 0) {
+      // 向右滑 = 上一個
+      previousLevel()
+    } else {
+      // 向左滑 = 下一個
+      nextLevel()
+    }
+  }
+
+  // 重置狀態
+  isDragging.value = false
+  dragOffset.value = 0
+  touchStartX.value = 0
+  touchEndX.value = 0
+
+  // 延遲重置，防止點擊事件
+  setTimeout(() => {
+    hasDragged.value = false
+  }, 100)
+}
+
+
+
 
 // 格式化金額（除以1000轉換為元）
 const formatAmount = (amount: number) => {
