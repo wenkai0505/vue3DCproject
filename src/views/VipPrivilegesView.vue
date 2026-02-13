@@ -1,9 +1,8 @@
 <template>
+  <MobilePageHeader title="VIP特權" />
   <div class="vip-privileges min-h-screen text-white">
     <!-- VIP特權標題 -->
-    <div
-      class="mb-4 account-header md:px-2 px-4 py-2 mx-2 mt-2 md:mx-0 md:mt-0 rounded-lg md:rounded-none"
-    >
+    <div class="mb-4 account-header md:px-2 px-4 py-2 mx-2 mt-2 md:mx-0 md:mt-0 rounded-lg md:rounded-none">
       <div class="md:flex items-center justify-between">
         <div class="flex items-center">
           <h1 class="text-[#DBB275] text-[16px] font-normal mr-4">VIP特權</h1>
@@ -43,11 +42,8 @@
       <div class="flex items-start md:gap-8 gap-2">
         <!-- VIP等級圖標 -->
         <div class="vip-level-icon relative flex-shrink-0">
-          <img
-            :src="vipBadgeImages[userData.vip_level]"
-            :alt="`VIP ${userData.vip_level}`"
-            class="w-[80px] h-[80px] md:w-[150px] md:h-[150px] object-contain"
-          />
+          <img :src="vipBadgeImages[userData.vip_level]" :alt="`VIP ${userData.vip_level}`"
+            class="w-[80px] h-[80px] md:w-[150px] md:h-[150px] object-contain" />
         </div>
 
         <!-- 右側內容區 -->
@@ -64,12 +60,9 @@
               <!-- 標籤在上方 -->
               <!-- 進度條 -->
               <div class="vip-progress-bar mb-3">
-                <div
-                  class="vip-progress-fill"
-                  :style="{
-                    width: `${Math.min((userData.total_bet_amount / nextVipConfig.turnover_requirement) * 100, 100)}%`,
-                  }"
-                ></div>
+                <div class="vip-progress-fill" :style="{
+                  width: `${Math.min((userData.total_bet_amount / nextVipConfig.turnover_requirement) * 100, 100)}%`,
+                }"></div>
               </div>
               <div class="flex items-center justify-between">
                 <!-- 數值在下方 -->
@@ -89,12 +82,9 @@
             <div class="progress-item">
               <!-- 進度條 -->
               <div class="vip-progress-bar mb-3">
-                <div
-                  class="vip-progress-fill"
-                  :style="{
-                    width: `${Math.min((userData.total_recharge_amount / nextVipConfig.deposit_requirement) * 100, 100)}%`,
-                  }"
-                ></div>
+                <div class="vip-progress-fill" :style="{
+                  width: `${Math.min((userData.total_recharge_amount / nextVipConfig.deposit_requirement) * 100, 100)}%`,
+                }"></div>
               </div>
               <!-- 數值在下方 -->
               <div class="flex items-center justify-between">
@@ -121,9 +111,7 @@
 
     <!-- VIP流水區域 -->
     <div class="">
-      <div
-        class="mb-4 account-header md:px-2 px-4 py-2 mx-2 mt-2 md:mx-0 md:mt-0 rounded-lg md:rounded-none"
-      >
+      <div class="mb-4 account-header md:px-2 px-4 py-2 mx-2 mt-2 md:mx-0 md:mt-0 rounded-lg md:rounded-none">
         <div class="md:flex items-center justify-between">
           <div class="flex items-center">
             <h1 class="text-[#DBB275] text-[16px] font-normal mr-4">VIP流水</h1>
@@ -155,36 +143,25 @@
         <!-- 桌面版 -->
         <div class="hidden md:flex items-center justify-center gap-6">
           <!-- 左箭頭 -->
-          <button
-            @click="previousLevel"
-            class="vip-carousel-btn w-12 h-12 bg-gradient-to-br from-[#2a3548] to-[#1a2538] rounded-full flex items-center justify-center hover:from-[#3a4558] hover:to-[#2a3548] transition-all duration-200 border-2 border-[#4a5568] shadow-lg"
-          >
+          <button @click="previousLevel"
+            class="vip-carousel-btn w-12 h-12 bg-gradient-to-br from-[#2a3548] to-[#1a2538] rounded-full flex items-center justify-center hover:from-[#3a4558] hover:to-[#2a3548] transition-all duration-200 border-2 border-[#4a5568] shadow-lg">
             <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
-              <path
-                fill-rule="evenodd"
+              <path fill-rule="evenodd"
                 d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
-                clip-rule="evenodd"
-              />
+                clip-rule="evenodd" />
             </svg>
           </button>
 
           <!-- VIP等級卡片 -->
           <div class="flex gap-6 items-center">
-            <div
-              v-for="(level, index) in visibleLevels"
-              :key="level.vip_level"
-              :class="[
-                'vip-level-card-wrapper relative transition-all duration-300',
-                index === 1 ? 'scale-120 opacity-100' : 'scale-85 opacity-50',
-              ]"
-            >
+            <div v-for="(level, index) in visibleLevels" :key="level.vip_level" :class="[
+              'vip-level-card-wrapper relative transition-all duration-300',
+              index === 1 ? 'scale-120 opacity-100' : 'scale-85 opacity-50',
+            ]">
               <div class="vip-card-container relative">
                 <!-- 卡片背景圖 -->
-                <img
-                  :src="vipCardImages[level.vip_level]"
-                  :alt="`VIP ${level.vip_level} Card`"
-                  class="w-[280px] h-[140px] object-cover rounded-2xl"
-                />
+                <img :src="vipCardImages[level.vip_level]" :alt="`VIP ${level.vip_level} Card`"
+                  class="w-[280px] h-[140px] object-cover rounded-2xl" />
 
                 <!-- 卡片內容疊加層 -->
                 <div class="absolute inset-0 flex items-center justify-between px-8">
@@ -230,16 +207,12 @@
           </div>
 
           <!-- 右箭頭 -->
-          <button
-            @click="nextLevel"
-            class="vip-carousel-btn w-12 h-12 bg-gradient-to-br from-[#2a3548] to-[#1a2538] rounded-full flex items-center justify-center hover:from-[#3a4558] hover:to-[#2a3548] transition-all duration-200 border-2 border-[#4a5568] shadow-lg"
-          >
+          <button @click="nextLevel"
+            class="vip-carousel-btn w-12 h-12 bg-gradient-to-br from-[#2a3548] to-[#1a2538] rounded-full flex items-center justify-center hover:from-[#3a4558] hover:to-[#2a3548] transition-all duration-200 border-2 border-[#4a5568] shadow-lg">
             <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
-              <path
-                fill-rule="evenodd"
+              <path fill-rule="evenodd"
                 d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
-                clip-rule="evenodd"
-              />
+                clip-rule="evenodd" />
             </svg>
           </button>
         </div>
@@ -248,21 +221,14 @@
         <div class="md:hidden">
           <div class="vip-mobile-carousel overflow-hidden relative">
             <div class="flex items-center justify-center">
-              <div
-                v-for="(level, index) in visibleLevels"
-                :key="level.vip_level"
-                :class="[
-                  'vip-mobile-card transition-all duration-300',
-                  index === 1 ? 'active' : 'inactive',
-                ]"
-              >
+              <div v-for="(level, index) in visibleLevels" :key="level.vip_level" :class="[
+                'vip-mobile-card transition-all duration-300',
+                index === 1 ? 'active' : 'inactive',
+              ]">
                 <div class="vip-card-container relative">
                   <!-- 卡片背景圖 -->
-                  <img
-                    :src="vipCardImages[level.vip_level]"
-                    :alt="`VIP ${level.vip_level} Card`"
-                    class="w-full h-[120px] object-cover rounded-xl"
-                  />
+                  <img :src="vipCardImages[level.vip_level]" :alt="`VIP ${level.vip_level} Card`"
+                    class="w-full h-[120px] object-cover rounded-xl" />
 
                   <!-- 底部要求條件 -->
                   <div class="absolute bottom-2 left-2 right-2 flex justify-start text-[10px]">
@@ -288,15 +254,11 @@
 
           <!-- 指示器 -->
           <div class="flex justify-center gap-2 mt-4">
-            <button
-              v-for="(config, index) in vipConfigs"
-              :key="config.vip_level"
-              @click="currentLevelIndex = index"
+            <button v-for="(config, index) in vipConfigs" :key="config.vip_level" @click="currentLevelIndex = index"
               :class="[
                 'w-2 h-2 rounded-full transition-all duration-300',
                 currentLevelIndex === index ? 'bg-[#F9B156] w-6' : 'bg-[#4a5568]',
-              ]"
-            ></button>
+              ]"></button>
           </div>
         </div>
       </div>
@@ -304,9 +266,7 @@
 
     <!-- VIP尊享特權 -->
     <div class="vip-benefits-section" v-if="currentVipConfig">
-      <div
-        class="mb-4 account-header md:px-2 px-4 py-2 mx-2 mt-2 md:mx-0 md:mt-0 rounded-lg md:rounded-none"
-      >
+      <div class="mb-4 account-header md:px-2 px-4 py-2 mx-2 mt-2 md:mx-0 md:mt-0 rounded-lg md:rounded-none">
         <div class="md:flex items-center justify-between">
           <div class="flex items-center">
             <h1 class="text-[#DBB275] text-[16px] font-normal mr-4">
@@ -319,9 +279,7 @@
       <div class="grid grid-cols-2 md:grid-cols-5 gap-2">
         <!-- 升級禮金 -->
         <div class="benefit-card">
-          <div
-            class="flex flex-col items-center gap-4 content p-2 md:p-6 transition-all duration-200"
-          >
+          <div class="flex flex-col items-center gap-4 content p-2 md:p-6 transition-all duration-200">
             <div class="benefit-icon w-12 h-12">
               <img class="w-full h-full" src="/src/assets/images/upgrade_icon.png" alt="升級禮金" />
             </div>
@@ -337,15 +295,9 @@
 
         <!-- 生日禮金 -->
         <div class="benefit-card">
-          <div
-            class="flex flex-col items-center gap-4 content p-2 md:p-6 transition-all duration-200"
-          >
+          <div class="flex flex-col items-center gap-4 content p-2 md:p-6 transition-all duration-200">
             <div class="benefit-icon w-12 h-12">
-              <img
-                class="w-full h-full"
-                src="/src/assets/images/birthday_icon.png"
-                alt="生日禮金"
-              />
+              <img class="w-full h-full" src="/src/assets/images/birthday_icon.png" alt="生日禮金" />
             </div>
             <div>
               <h4 class="text-white text-[18px] mb-1">生日禮金</h4>
@@ -363,6 +315,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
+import MobilePageHeader from '@/components/MobilePageHeader.vue'
 import {
   getUserFind,
   getVipLevelConfig,
@@ -676,7 +629,8 @@ onMounted(async () => {
   border-radius: 8px;
   transition: all 0.3s ease;
   position: relative;
-  > .frame {
+
+  >.frame {
     content: '';
     width: calc(100% + 2px);
     height: calc(100% + 2px);
@@ -691,7 +645,8 @@ onMounted(async () => {
       background: linear-gradient(0deg, #ab8b5a, #b78c49);
     }
   }
-  > .content {
+
+  >.content {
     width: 100%;
     height: 100%;
     background: #263042;

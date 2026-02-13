@@ -1,35 +1,18 @@
 <template>
   <div
-    class="announcement max-w-[1280px] w-full mx-auto h-[42px] md:h-[56px] bg-white flex items-center justify-center border-2 border-[#FFDE9A] ml-4 md:ml-auto"
-  >
+    class="announcement max-w-[1280px] w-full mx-auto h-[42px] md:h-[56px] bg-white flex items-center justify-center border-2 border-[#FFDE9A] ml-4 md:ml-auto">
     <div class="max-w-[1280px] w-full mx-auto flex items-center justify-center px-4 relative">
-      <img
-        src="@/assets/images/labubu_announce.png"
-        alt=""
-        class="labubu_announce h-[56px] absolute top-[-15px] left-[-15px]"
-      />
-      <img
-        src="@/assets/images/announce_icon.png"
-        alt="announce_icon"
-        class="w-[24px] md:w-[20px] mr-[8px] md:mr-[22px] flex-shrink-0"
-      />
+
+      <img src="@/assets/images/announce_icon.png" alt="announce_icon"
+        class="w-[24px] md:w-[20px] mr-[8px] md:mr-[22px] flex-shrink-0" />
       <span
-        class="announce_text text-black font-bold text-[16px] md:text-[16px] mr-[8px] md:mr-[22px] whitespace-nowrap"
-      >
+        class="announce_text text-black font-bold text-[16px] md:text-[16px] mr-[8px] md:mr-[22px] whitespace-nowrap">
         最新公告:
       </span>
       <div class="announce_container text-black font-normal text-[15px] md:text-[15px] w-full overflow-hidden">
-        <div
-          class="announce_content whitespace-nowrap animate-marquee"
-          aria-label="公告輪播"
-        >
-          <span
-            v-for="(announcement, index) in announcements"
-            :key="announcement.id ?? index"
-            class="announce_title"
-            :class="{ active: index === activeIndex }"
-            @click="handleAnnouncementClick(announcement, index)"
-          >
+        <div class="announce_content whitespace-nowrap animate-marquee" aria-label="公告輪播">
+          <span v-for="(announcement, index) in announcements" :key="announcement.id ?? index" class="announce_title"
+            :class="{ active: index === activeIndex }" @click="handleAnnouncementClick(announcement, index)">
             {{ announcement.title }}
           </span>
           <span v-if="announcements.length === 0" class="announce_title">暫無公告</span>
@@ -111,6 +94,7 @@ const handleAnnouncementClick = (announcement: FrontendAnnouncement, index: numb
   0% {
     transform: translateX(100%);
   }
+
   100% {
     transform: translateX(-100%);
   }
