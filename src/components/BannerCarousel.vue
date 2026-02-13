@@ -157,7 +157,10 @@ const haneleCloseCouponsModel = () => {
 
 <style scoped lang="scss">
 .banner-carousel {
-  height: 400px;
+  width: 100%;
+  max-width: 1920px;
+  height: auto;
+  background: red;
 
 }
 
@@ -170,7 +173,7 @@ const haneleCloseCouponsModel = () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #1a1a2e;
+  // background: #1a1a2e;
   /* 多出的區域用深色填充 */
 }
 
@@ -180,6 +183,7 @@ const haneleCloseCouponsModel = () => {
   justify-content: center;
   width: 100%;
   height: 100%;
+  padding: 0;
 }
 
 .carousel-slide .banner-img,
@@ -218,7 +222,8 @@ const haneleCloseCouponsModel = () => {
 @media (max-width: 768px) {
   .banner-carousel {
     margin: 0 0px;
-    height: 220px;
+    height: auto;
+    width: 100%;
     overflow: hidden;
   }
 
