@@ -158,6 +158,7 @@ const haneleCloseCouponsModel = () => {
 <style scoped lang="scss">
 .banner-carousel {
   height: 400px;
+
 }
 
 .carousel-container {

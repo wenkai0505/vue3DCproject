@@ -459,6 +459,13 @@ const handleNavClick = (path: string) => {
 </script>
 
 <style scoped lang="scss">
+.header {
+  position: relative;
+  background: #071025;
+  box-shadow: 0px 5px 11px 0px #111;
+
+}
+
 .vip-level {
   width: 20px;
   height: 20px;
