@@ -190,14 +190,14 @@
                   <div class="vip-requirement border-r border-[#977B48] pr-2 text-center">
                     <span class="text-[#977B48]">{{
                       formatAmount(level.turnover_requirement)
-                    }}</span>
+                      }}</span>
                     <br />
                     <span class="text-[#977B48]">流水要求</span>
                   </div>
                   <div class="vip-requirement pl-2 text-center">
                     <span class="text-[#977B48]">{{
                       formatAmount(level.deposit_requirement)
-                    }}</span>
+                      }}</span>
                     <br />
                     <span class="text-[#977B48]">存款要求</span>
                   </div>
@@ -235,14 +235,14 @@
                     <div class="vip-requirement border-r border-[#977B48] pr-2 text-center">
                       <span class="text-[#977B48]">{{
                         formatAmount(level.turnover_requirement)
-                      }}</span>
+                        }}</span>
                       <br />
                       <span class="text-[#977B48]">流水要求</span>
                     </div>
                     <div class="vip-requirement pl-2 text-center">
                       <span class="text-[#977B48]">{{
                         formatAmount(level.deposit_requirement)
-                      }}</span>
+                        }}</span>
                       <br />
                       <span class="text-[#977B48]">存款要求</span>
                     </div>
@@ -328,11 +328,15 @@ import vipLv2Badge from '@/assets/images/vip_lv2_badge.png'
 import vipLv3Badge from '@/assets/images/vip_lv3_badge.png'
 import vipLv4Badge from '@/assets/images/vip_lv4_badge.png'
 import vipLv5Badge from '@/assets/images/vip_lv5_badge.png'
+import vipLv6Badge from '@/assets/images/vip_lv6_badge.png'
+import vipLv7Badge from '@/assets/images/vip_lv7_badge.png'
 import vipLv1Card from '@/assets/images/vip_lv1_card.png'
 import vipLv2Card from '@/assets/images/vip_lv2_card.png'
 import vipLv3Card from '@/assets/images/vip_lv3_card.png'
 import vipLv4Card from '@/assets/images/vip_lv4_card.png'
 import vipLv5Card from '@/assets/images/vip_lv5_card.png'
+import vipLv6Card from '@/assets/images/vip_lv6_card.png'
+import vipLv7Card from '@/assets/images/vip_lv7_card.png'
 
 // VIP等級圖片映射
 const vipBadgeImages: Record<number, string> = {
@@ -341,15 +345,20 @@ const vipBadgeImages: Record<number, string> = {
   3: vipLv3Badge,
   4: vipLv4Badge,
   5: vipLv5Badge,
+  6: vipLv6Badge,
+  7: vipLv7Badge,
 }
 
 // VIP等級卡片圖片映射
 const vipCardImages: Record<number, string> = {
   1: vipLv1Card,
   2: vipLv2Card,
+
   3: vipLv3Card,
   4: vipLv4Card,
   5: vipLv5Card,
+  6: vipLv6Card,
+  7: vipLv7Card,
 }
 
 // 用戶資料
