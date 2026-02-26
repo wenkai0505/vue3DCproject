@@ -72,7 +72,7 @@
       class="mt-8 md:mt-8 max-w-[1280px] mx-auto px-0 md:px-0">
       <div class="grid grid-cols-2 gap-2 md:gap-8 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
         <div v-for="game in filteredGames" :key="game.id"
-          class="relative w-full md:w-[200px] h-[44.5vw] md:h-[200px] p-[6px] md:p-[10px] cursor-pointer transition-all duration-300 game-card rounded-[30px]"
+          class="relative w-full md:w-[200px] h-[44.5vw] md:h-[250px] p-[6px] md:p-[10px] cursor-pointer transition-all duration-300 game-card rounded-[30px]"
           :class="{ 'pointer-events-none opacity-70': gameLoading === game.id }" @click="enterGame(game)">
           <!-- <div class="game-card-type">
             <div class="button">進入遊戲</div>

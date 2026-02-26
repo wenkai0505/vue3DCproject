@@ -397,7 +397,7 @@
           <div class="table-header">
             <div class="table-row">
               <div class="table-cell">時間</div>
-              <div class="table-cell">類型</div>
+              <div class="table-cell">詳情</div>
               <div class="table-cell">變動前金幣</div>
               <div class="table-cell">金幣變動</div>
               <div class="table-cell">變動後金幣</div>
@@ -405,7 +405,7 @@
           </div>
           <div class="table-body">
             <div v-if="loading" class="table-row">
-              <div class="table-cell" colspan="5">
+              <div class="table-cell" colspan="6">
                 <div class="flex items-center justify-center py-4">
                   <div
                     class="animate-spin rounded-full h-6 w-6 border-b-2 border-[#FFA200] mr-2"
@@ -415,18 +415,24 @@
               </div>
             </div>
             <div v-else-if="goldLogData.length === 0" class="table-row">
-              <div class="table-cell" colspan="5">
+              <div class="table-cell" colspan="6">
                 <div class="text-center py-4 text-gray-400">暫無資料</div>
               </div>
             </div>
             <div v-else v-for="item in goldLogData" :key="item.id" class="table-row">
               <div class="table-cell">{{ formatDateTime(item.created_at) }}</div>
-              <div class="table-cell">{{ item.type_name }}</div>
-              <div class="table-cell text-[#B0B0B0]">TWD {{ formatAmount(item.before_gold) }}</div>
+              <div class="table-cell text-[#B0B0B0] break-all">
+                {{ item.note || '-' }}
+              </div>
+              <div class="table-cell text-[#B0B0B0]">
+                TWD {{ formatAmount(item.before_gold) }}
+              </div>
               <div class="table-cell" :class="getResultColor(item.gold)">
                 {{ item.gold >= 0 ? '+' : '' }}TWD {{ formatAmount(item.gold) }}
               </div>
-              <div class="table-cell text-[#00ff88]">TWD {{ formatAmount(item.after_gold) }}</div>
+              <div class="table-cell text-[#00ff88]">
+                TWD {{ formatAmount(item.after_gold) }}
+              </div>
             </div>
           </div>
         </div>
@@ -660,6 +666,11 @@
                 <div class="flex justify-between">
                   <div class="text-[#B0B0B0]">變動後金幣</div>
                   <div class="text-[#00ff88]">TWD {{ formatAmount(item.after_gold) }}</div>
+                </div>
+
+                <div class="flex justify-between">
+                  <div class="text-[#B0B0B0]">備注</div>
+                  <div class="text-white break-words">{{ item.note || '-' }}</div>
                 </div>
               </div>
             </div>
@@ -1030,8 +1041,8 @@ const withdrawMethodOptions = [
   { value: '', label: '全部' },
   { value: '1', label: '銀行帳戶' },
   { value: '6', label: 'USDT' },
-  { value: '7', label: '魔力紅' },
-  { value: '8', label: '鈦富' },
+  { value: '7', label: '金流商A' },
+  { value: '8', label: '金流商B' },
 ]
 
 // 金幣類型相關狀態
@@ -1532,8 +1543,8 @@ const getPaymentMethodLabel = (method: number) => {
     4: '信用卡-W',
     5: '超商儲值',
     6: '線下USDT',
-    7: '魔力紅',
-    8: '鈦富',
+    7: '金流商A',
+    8: '金流商B',
   }
   return methods[method as keyof typeof methods] || `方式${method}`
 }
@@ -1580,8 +1591,8 @@ const getWithdrawMethodLabel = (method: number) => {
   const methods = {
     1: '銀行帳戶',
     6: 'USDT',
-    7: '魔力紅',
-    8: '鈦富',
+    7: '金流商A',
+    8: '金流商B',
   }
   return methods[method as keyof typeof methods] || `方式${method}`
 }
@@ -1598,10 +1609,10 @@ const getAccountInfo = (item: WithdrawOrder) => {
     return item.user_usdt_wallet_address || '-'
   } else if (item.withdraw_method === 7) {
     // 魔力紅
-    return item.third_mapping_url ? '魔力紅帳戶' : '-'
+    return item.third_mapping_url ? '金流商A帳戶' : '-'
   } else if (item.withdraw_method === 8) {
     // 鈦富
-    return item.third_mapping_url ? '鈦富帳戶' : '-'
+    return item.third_mapping_url ? '金流商B帳戶' : '-'
   }
   return '-'
 }
