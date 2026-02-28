@@ -466,6 +466,16 @@ const gameEntryTransferAmount = ref<number | string>('')
 const gameEntryTransferSource = ref('center')
 const entrySourceBalances = ref<Record<string, number>>({})
 const entrySourceBalanceLoading = ref<Record<string, boolean>>({})
+let entryBalancePrefetchController = { cancelled: false }
+
+const cancelEntryBalancePrefetch = () => {
+  entryBalancePrefetchController.cancelled = true
+}
+
+const createEntryBalancePrefetchController = () => {
+  entryBalancePrefetchController = { cancelled: false }
+  return entryBalancePrefetchController
+}
 const quickTransferAmounts = [500, 1000, 5000, 10000]
 const gameEntrySubmitting = ref(false)
 
@@ -690,33 +700,43 @@ const closeGameEntryModal = () => {
   pendingGameEntry.value = null
   gameEntryTransferAmount.value = ''
   gameEntryTransferSource.value = 'center'
+  cancelEntryBalancePrefetch()
 }
 
-const loadEntrySourceBalance = async (company: string) => {
-  if (!company || company === 'center') return
+const loadEntrySourceBalance = async (
+  company: string,
+  controller?: { cancelled: boolean },
+) => {
+  const token = controller ?? { cancelled: false }
+  if (!company || company === 'center' || token.cancelled) return
   if (entrySourceBalanceLoading.value[company]) return
 
   setEntrySourceLoading(company, true)
 
   try {
     const response = await getUserPlayerThirdGame(company)
-  if (response.status === 0 && response.data?.player_info) {
-    setEntrySourceBalance(company, (response.data.player_info.balance ?? 0) / 10)
-  } else {
-    setEntrySourceBalance(company, 0)
-  }
+    if (token.cancelled) return
+    if (response.status === 0 && response.data?.player_info) {
+      setEntrySourceBalance(company, (response.data.player_info.balance ?? 0) / 10)
+    } else {
+      setEntrySourceBalance(company, 0)
+    }
   } catch (error) {
     console.error('取得平台餘額失敗:', error)
-    setEntrySourceBalance(company, 0)
+    if (!token.cancelled) {
+      setEntrySourceBalance(company, 0)
+    }
   } finally {
     setEntrySourceLoading(company, false)
   }
 }
 
 const prefetchEntrySourceBalances = async () => {
+  const controller = createEntryBalancePrefetchController()
   for (const option of gameEntryTransferSourceOptions.value) {
+    if (controller.cancelled) break
     if (!option.value || option.value === 'center') continue
-    await loadEntrySourceBalance(option.value)
+    await loadEntrySourceBalance(option.value, controller)
   }
 }
 
@@ -734,6 +754,9 @@ watch(
   (visible) => {
     if (visible) {
       void prefetchEntrySourceBalances()
+    }
+    if (!visible) {
+      cancelEntryBalancePrefetch()
     }
   },
 )
