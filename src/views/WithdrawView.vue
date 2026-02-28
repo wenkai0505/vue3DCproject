@@ -47,7 +47,7 @@
           </div>
         </div> -->
 
-        <!-- 魔力紅卡片 -->
+        <!-- ATM-A卡片 -->
         <div class="wallet-card" @click="selectWalletType('moli')">
           <div class="wallet-card-content">
             <div
@@ -57,15 +57,15 @@
               ]"
             >
               <div class="mb-2">
-                <img src="/src/assets/images/yapay-icon.png" alt="魔力紅" class="w-16 h-16" />
+                <img src="/src/assets/images/coin_1.png" alt="ATM-A" class="w-16 h-16" />
               </div>
-              <div class="text-white text-md font-medium">魔力紅</div>
+              <div class="text-white text-md font-medium">ATM-A</div>
             </div>
             <div :class="['frame', selectedWalletType === 'moli' ? 'active' : '']"></div>
           </div>
         </div>
 
-        <!-- 鈦富卡片 -->
+        <!-- ATM-B卡片 -->
         <div class="wallet-card" @click="selectWalletType('tf21pay')">
           <div class="wallet-card-content">
             <div
@@ -75,9 +75,9 @@
               ]"
             >
               <div class="mb-2">
-                <img src="/src/assets/images/tf21pay-icon.png" alt="鈦富" class="w-16 h-16" />
+                <img src="/src/assets/images/coin_2.png" alt="ATM-B" class="w-16 h-16" />
               </div>
-              <div class="text-white text-md font-medium">鈦富</div>
+              <div class="text-white text-md font-medium">ATM-B</div>
             </div>
             <div :class="['frame', selectedWalletType === 'tf21pay' ? 'active' : '']"></div>
           </div>
@@ -88,7 +88,7 @@
       <div class="md:hidden mb-6">
         <div class="grid grid-cols-3 gap-3">
           <!-- 銀行帳戶卡片 -->
-          <div class="wallet-card-mobile" @click="selectWalletType('bank')">
+          <!-- <div class="wallet-card-mobile" @click="selectWalletType('bank')">
             <div
               :class="['wallet-card-content-mobile', selectedWalletType === 'bank' ? 'active' : '']"
             >
@@ -100,10 +100,10 @@
               </div>
               <div :class="['frame-mobile', selectedWalletType === 'bank' ? 'active' : '']"></div>
             </div>
-          </div>
+          </div> -->
 
           <!-- USDT卡片 -->
-          <div class="wallet-card-mobile" @click="selectWalletType('usdt')">
+          <!-- <div class="wallet-card-mobile" @click="selectWalletType('usdt')">
             <div
               :class="['wallet-card-content-mobile', selectedWalletType === 'usdt' ? 'active' : '']"
             >
@@ -115,7 +115,7 @@
               </div>
               <div :class="['frame-mobile', selectedWalletType === 'usdt' ? 'active' : '']"></div>
             </div>
-          </div>
+          </div> -->
 
           <!-- 魔力紅卡片 -->
           <div class="wallet-card-mobile" @click="selectWalletType('moli')">
@@ -124,24 +124,24 @@
             >
               <div class="content-mobile p-3 flex flex-col items-center justify-center">
                 <div class="mb-2">
-                  <img src="/src/assets/images/yapay-icon.png" alt="魔力紅" class="w-8 h-8" />
+                  <img src="/src/assets/images/coin_1.png" alt="ATM-A" class="w-8 h-8" />
                 </div>
-                <div class="text-white text-xs font-medium text-center">魔力紅</div>
+                <div class="text-white text-xs font-medium text-center">ATM-A</div>
               </div>
               <div :class="['frame-mobile', selectedWalletType === 'moli' ? 'active' : '']"></div>
             </div>
           </div>
 
-          <!-- 鈦富卡片 -->
+          <!-- ATM-B卡片 -->
           <div class="wallet-card-mobile" @click="selectWalletType('tf21pay')">
             <div
               :class="['wallet-card-content-mobile', selectedWalletType === 'tf21pay' ? 'active' : '']"
             >
               <div class="content-mobile p-3 flex flex-col items-center justify-center">
                 <div class="mb-2">
-                  <img src="/src/assets/images/tf21pay-icon.png" alt="鈦富" class="w-8 h-8" />
+                  <img src="/src/assets/images/coin_2.png" alt="ATM-B" class="w-8 h-8" />
                 </div>
-                <div class="text-white text-xs font-medium text-center">鈦富</div>
+                <div class="text-white text-xs font-medium text-center">ATM-B</div>
               </div>
               <div :class="['frame-mobile', selectedWalletType === 'tf21pay' ? 'active' : '']"></div>
             </div>
@@ -186,8 +186,8 @@
                       : selectedWalletType === 'usdt'
                         ? 'USDT錢包'
                         : selectedWalletType === 'tf21pay'
-                          ? '鈦富帳戶'
-                          : '魔力紅帳戶'
+                          ? 'ATM-B帳戶'
+                          : 'ATM-A帳戶'
                   }}
                 </label>
                   <div class="withdraw-custom-select-wrapper">
@@ -266,8 +266,8 @@
                       : selectedWalletType === 'usdt'
                         ? 'USDT錢包'
                         : selectedWalletType === 'tf21pay'
-                          ? '鈦富帳戶'
-                          : '魔力紅帳戶'
+                          ? 'ATM-B帳戶'
+                          : 'ATM-A帳戶'
                   }}
                 </label>
                 <div class="withdraw-custom-select-wrapper">
@@ -397,8 +397,8 @@
                     : selectedWalletType === 'usdt'
                       ? 'USDT錢包'
                       : selectedWalletType === 'tf21pay'
-                        ? '鈦富'
-                        : '魔力紅'
+                        ? 'ATM-B'
+                        : 'ATM-A'
                 }}
               </div>
             </div>
@@ -412,8 +412,8 @@
                     : selectedWalletType === 'usdt'
                       ? '提領USDT錢包'
                       : selectedWalletType === 'tf21pay'
-                        ? '提領鈦富帳戶'
-                        : '提領魔力紅帳戶'
+                        ? '提領ATM-B帳戶'
+                        : '提領ATM-A帳戶'
                 }}
               </div>
               <div class="space-y-1">
@@ -439,11 +439,11 @@
                   </div>
                   <div v-if="selectedWalletType === 'moli'" class="flex justify-between text-sm">
                     <span class="text-gray-400">提領方式:</span>
-                    <span class="text-yellow-400">魔力紅</span>
+                    <span class="text-yellow-400">ATM-A</span>
                   </div>
                   <div v-if="selectedWalletType === 'tf21pay'" class="flex justify-between text-sm">
                     <span class="text-gray-400">提領方式:</span>
-                    <span class="text-yellow-400">鈦富</span>
+                    <span class="text-yellow-400">ATM-B</span>
                   </div>
                 </template>
                 <template v-else>
@@ -618,9 +618,9 @@
                       : withdrawOrderInfo.withdraw_method === 6
                         ? 'USDT'
                         : withdrawOrderInfo.withdraw_method === 7
-                          ? '魔力紅'
+                          ? 'ATM-A'
                           : withdrawOrderInfo.withdraw_method === 8
-                            ? '鈦富'
+                            ? 'ATM-B'
                           : '其他'
                   }}</span>
                 </div>
