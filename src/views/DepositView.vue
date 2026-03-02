@@ -534,7 +534,7 @@
       </div>
 
       <!-- 說明文字區域 -->
-      <div class="info-container mb-6">
+      <!-- <div class="info-container mb-6">
         <div class="info-content p-6">
           <p class="text-white text-sm leading-relaxed mb-4">
             您好，使用信用卡購買本公司點數，請同意購買的匯率後再進行交易，交易完成後的收據費用6%，並直接於訂單內扣除，請知悉。
@@ -547,7 +547,7 @@
             信用卡儲值點數，請務必使用註冊之本人信用卡進行儲值!!!
           </p>
         </div>
-      </div>
+      </div> -->
 
       <!-- 操作按鈕 -->
       <!-- 電腦版 -->
