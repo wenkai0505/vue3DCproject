@@ -1,8 +1,8 @@
 <template>
   <div
-    class="header bg-white md:bg-[rgba(9,22,41,0.7)] w-full md:h-[60px] h-[50px] md:absolute relative top-0 left-0 z-20 flex items-center justify-between md:px-[90px] px-4">
+    class="header bg-white md:bg-[rgba(9,22,41,0.7)] w-full md:h-[100px] h-[50px] md:absolute relative top-0 left-0 z-20 flex items-center justify-between md:px-[200px] px-4">
     <a href="/" class="cursor-pointer">
-      <img class="logo w-auto md:h-[50px] h-[35px]" src="@/assets/images/logo.png" alt="logo" />
+      <img class="logo w-auto md:h-[80px] h-[35px]" src="@/assets/images/logo.png" alt="logo" />
     </a>
 
     <div class="flex items-center md:gap-6 gap-1">
@@ -463,7 +463,7 @@ const handleNavClick = (path: string) => {
   position: relative;
   background: #071025;
   box-shadow: 0px 5px 11px 0px #111;
-
+  border-bottom: 8px solid rgb(253 237 199);
 }
 
 .vip-level {

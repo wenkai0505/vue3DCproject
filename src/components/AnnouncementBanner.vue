@@ -1,7 +1,7 @@
 <template>
   <div
-    class="announcement max-w-[1280px] w-full mx-auto h-[42px] md:h-[56px] bg-white flex items-center justify-center border-2 border-[#FFDE9A] ml-4 md:ml-auto">
-    <div class="max-w-[1280px] w-full mx-auto flex items-center justify-center px-4 relative">
+    class="announcement max-w-100%] w-full mx-auto h-[42px] md:h-[40px] bg-white flex items-center justify-center border-2 border-[#FFDE9A] ml-4 md:ml-auto">
+    <div class="max-w-[100%] w-full mx-auto flex items-center justify-center px-4 relative">
 
       <img src="@/assets/images/announce_icon.png" alt="announce_icon"
         class="w-[24px] md:w-[20px] mr-[8px] md:mr-[22px] flex-shrink-0" />
