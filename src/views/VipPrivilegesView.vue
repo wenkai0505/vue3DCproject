@@ -316,6 +316,12 @@
         </div>
       </div>
     </div>
+
+    <!-- VIP 特權詳情圖 -->
+    <div class="vip-detail-images px-2 md:px-4 pb-8 mt-8 space-y-4 max-w-[912px] mx-auto">
+      <img :src="vipBg1" alt="日日高返水" class="w-full rounded-lg object-contain" />
+      <img :src="vipBg2" alt="尊榮至上" class="w-full rounded-lg object-contain" />
+    </div>
   </div>
 </template>
 
@@ -343,6 +349,8 @@ import vipLv4Card from '@/assets/images/vip_lv4_card.png'
 import vipLv5Card from '@/assets/images/vip_lv5_card.png'
 import vipLv6Card from '@/assets/images/vip_lv6_card.png'
 import vipLv7Card from '@/assets/images/vip_lv7_card.png'
+import vipBg1 from '@/assets/images/vip_bg_1.jpg'
+import vipBg2 from '@/assets/images/vip_bg_2.jpg'
 
 // VIP等級圖片映射
 const vipBadgeImages: Record<number, string> = {

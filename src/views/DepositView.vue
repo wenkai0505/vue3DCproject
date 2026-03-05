@@ -121,7 +121,7 @@
           </div>
         </div> -->
 
-        <!-- 魔力紅卡片 -->
+        <!-- ATM-A卡片 -->
         <div class="payment-card" @click="selectPaymentType('magic-red')">
           <div class="payment-card-content">
             <div
@@ -131,15 +131,15 @@
               ]"
             >
               <div class="mb-2">
-                <img src="/src/assets/images/yapay-icon.png" alt="魔力紅" class="w-12 h-12" />
+                <img src="/src/assets/images/coin_1.png" alt="ATM-A" class="w-12 h-12" />
               </div>
-              <div class="text-white text-sm font-medium">魔力紅</div>
+              <div class="text-white text-sm font-medium">ATM-A</div>
             </div>
             <div :class="['frame', selectedPaymentType === 'magic-red' ? 'active' : '']"></div>
           </div>
         </div>
 
-        <!-- 鈦富卡片 -->
+        <!-- ATM-B卡片 -->
         <div class="payment-card" @click="selectPaymentType('tf21pay')">
           <div class="payment-card-content">
             <div
@@ -149,9 +149,9 @@
               ]"
             >
               <div class="mb-2">
-                <img src="/src/assets/images/tf21pay-icon.png" alt="鈦富" class="w-12 h-12" />
+                <img src="/src/assets/images/coin_2.png" alt="ATM-B" class="w-12 h-12" />
               </div>
-              <div class="text-white text-sm font-medium">鈦富</div>
+              <div class="text-white text-sm font-medium">ATM-B</div>
             </div>
             <div :class="['frame', selectedPaymentType === 'tf21pay' ? 'active' : '']"></div>
           </div>
@@ -163,7 +163,7 @@
         <div class="overflow-x-auto pb-2">
           <div class="flex gap-3 min-w-max">
             <!-- 線下-USDT卡片 -->
-            <div
+            <!-- <div
               class="payment-card-mobile flex-shrink-0"
               @click="selectPaymentType('offline-usdt')"
             >
@@ -183,9 +183,9 @@
                   :class="['frame-mobile', selectedPaymentType === 'offline-usdt' ? 'active' : '']"
                 ></div>
               </div>
-            </div>
+            </div> -->
 
-            <!-- 魔力紅卡片 -->
+            <!-- ATM-A卡片 -->
             <div class="payment-card-mobile flex-shrink-0" @click="selectPaymentType('magic-red')">
               <div
                 :class="[
@@ -195,9 +195,9 @@
               >
                 <div class="content-mobile px-3 py-4 flex flex-col items-center justify-center">
                   <div class="mb-2">
-                    <img src="/src/assets/images/yapay-icon.png" alt="魔力紅" class="w-8 h-8" />
+                    <img src="/src/assets/images/coin_1.png" alt="ATM-A" class="w-8 h-8" />
                   </div>
-                  <div class="text-white text-xs font-medium text-center">魔力紅</div>
+                  <div class="text-white text-xs font-medium text-center">ATM-A</div>
                 </div>
                 <div
                   :class="['frame-mobile', selectedPaymentType === 'magic-red' ? 'active' : '']"
@@ -205,7 +205,7 @@
               </div>
             </div>
 
-            <!-- 鈦富卡片 -->
+            <!-- ATM-B卡片 -->
             <div class="payment-card-mobile flex-shrink-0" @click="selectPaymentType('tf21pay')">
               <div
                 :class="[
@@ -215,9 +215,9 @@
               >
                 <div class="content-mobile px-3 py-4 flex flex-col items-center justify-center">
                   <div class="mb-2">
-                    <img src="/src/assets/images/tf21pay-icon.png" alt="鈦富" class="w-8 h-8" />
+                    <img src="/src/assets/images/coin_2.png" alt="ATM-B" class="w-8 h-8" />
                   </div>
-                  <div class="text-white text-xs font-medium text-center">鈦富</div>
+                  <div class="text-white text-xs font-medium text-center">ATM-B</div>
                 </div>
                 <div
                   :class="['frame-mobile', selectedPaymentType === 'tf21pay' ? 'active' : '']"
@@ -384,7 +384,7 @@
         </div>
       </div>
 
-      <!-- 鈦富專用交易類型選擇區域 -->
+      <!-- ATM-B專用交易類型選擇區域 -->
       <!-- 電腦版 -->
       <div
         v-if="selectedPaymentType === 'tf21pay'"
@@ -534,7 +534,7 @@
       </div>
 
       <!-- 說明文字區域 -->
-      <div class="info-container mb-6">
+      <!-- <div class="info-container mb-6">
         <div class="info-content p-6">
           <p class="text-white text-sm leading-relaxed mb-4">
             您好，使用信用卡購買本公司點數，請同意購買的匯率後再進行交易，交易完成後的收據費用6%，並直接於訂單內扣除，請知悉。
@@ -547,7 +547,7 @@
             信用卡儲值點數，請務必使用註冊之本人信用卡進行儲值!!!
           </p>
         </div>
-      </div>
+      </div> -->
 
       <!-- 操作按鈕 -->
       <!-- 電腦版 -->
@@ -659,7 +659,7 @@
                   </div>
                   <div class="flex justify-between text-sm">
                     <span class="text-gray-400">充值方式:</span>
-                    <span class="text-white">魔力紅</span>
+                    <span class="text-white">ATM-A</span>
                   </div>
                 </template>
                 <template v-else-if="selectedPaymentType === 'tf21pay'">
@@ -671,7 +671,7 @@
                   </div>
                   <div class="flex justify-between text-sm">
                     <span class="text-gray-400">充值方式:</span>
-                    <span class="text-white">鈦富</span>
+                    <span class="text-white">ATM-B</span>
                   </div>
                   <div class="flex justify-between text-sm">
                     <span class="text-gray-400">交易類型:</span>
@@ -772,7 +772,7 @@
         </div>
       </div>
 
-      <!-- 魔力紅成功結果彈窗 -->
+      <!-- ATM-A成功結果彈窗 -->
       <div
         v-if="showMagicRedResultModal"
         class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
@@ -801,7 +801,7 @@
                   ></path>
                 </svg>
               </div>
-              <h3 class="text-white text-xl font-bold mb-2">魔力紅充值訂單建立成功</h3>
+              <h3 class="text-white text-xl font-bold mb-2">ATM-A充值訂單建立成功</h3>
             </div>
 
             <div class="bg-[#1a1a2e] rounded-lg p-4 mb-6 text-left">
@@ -843,7 +843,7 @@
         </div>
       </div>
 
-      <!-- 鈦富成功結果彈窗 -->
+      <!-- ATM-B成功結果彈窗 -->
       <div
         v-if="showTf21payResultModal"
         class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
@@ -872,7 +872,7 @@
                   ></path>
                 </svg>
               </div>
-              <h3 class="text-white text-xl font-bold mb-2">鈦富充值訂單建立成功</h3>
+              <h3 class="text-white text-xl font-bold mb-2">ATM-B充值訂單建立成功</h3>
             </div>
 
             <div class="bg-[#1a1a2e] rounded-lg p-4 mb-6 text-left">
@@ -1011,7 +1011,7 @@ const showMagicRedResultModal = ref(false)
 const showConfirm = ref(false)
 const showCopySuccess = ref(false)
 
-// 鈦富相關變數
+// ATM-B相關變數
 const selectedTf21payType = ref(1) // 預設一般轉帳
 const showTf21payResultModal = ref(false)
 const tf21payOrderResult = ref<CreateTf21payRechargeOrderResponse['data'] | null>(null)
@@ -1111,7 +1111,7 @@ const openMagicRedPage = () => {
   }
 }
 
-// 鈦富相關函數
+// ATM-B相關函數
 const closeTf21payResultModal = () => {
   showTf21payResultModal.value = false
   tf21payOrderResult.value = null
@@ -1197,7 +1197,7 @@ const showConfirmDialog = () => {
   }
 
   if (selectedPaymentType.value !== 'offline-usdt' && selectedPaymentType.value !== 'magic-red' && selectedPaymentType.value !== 'tf21pay') {
-    push.warning('目前僅支援線下-USDT和魔力紅充值')
+    push.warning('目前僅支援ATM-A、ATM-B充值')
     return
   }
 
@@ -1273,13 +1273,13 @@ const confirmDeposit = async () => {
         push.error(response.desc || '訂單建立失敗')
       }
     } else if (selectedPaymentType.value === 'magic-red') {
-      // 調用魔力紅充值 API
+      // 調用ATM-A充值 API
       const response = await createMagicRedRechargeOrder({
         amount: amount * 1000, // 轉換為毫（1000毫=1元）
       })
 
       if (response.status === 0) {
-        // 魔力紅成功，儲存結果並顯示特殊彈窗
+        // ATM-A成功，儲存結果並顯示特殊彈窗
         magicRedOrderResult.value = response.data
         showConfirm.value = false
         showMagicRedResultModal.value = true
@@ -1288,17 +1288,17 @@ const confirmDeposit = async () => {
         selectedAmount.value = 0
         depositAmount.value = ''
       } else {
-        push.error(response.desc || '魔力紅充值訂單建立失敗')
+        push.error(response.desc || 'ATM-A充值訂單建立失敗')
       }
     } else if (selectedPaymentType.value === 'tf21pay') {
-      // 調用鈦富充值 API
+      // 調用ATM-B充值 API
       const response = await createTf21payRechargeOrder({
         amount: amount * 1000, // 轉換為毫（1000毫=1元）
         transaction_type: selectedTf21payType.value || 1, // 默認一般轉帳
       })
 
       if (response.status === 0) {
-        // 鈦富成功，儲存結果並顯示特殊彈窗
+        // ATM-B成功，儲存結果並顯示特殊彈窗
         tf21payOrderResult.value = response.data
         showConfirm.value = false
         showTf21payResultModal.value = true
@@ -1307,7 +1307,7 @@ const confirmDeposit = async () => {
         selectedAmount.value = 0
         depositAmount.value = ''
       } else {
-        push.error(response.desc || '鈦富充值訂單建立失敗')
+        push.error(response.desc || 'ATM-B充值訂單建立失敗')
       }
     }
   } catch (error) {
@@ -1527,7 +1527,7 @@ const confirmDeposit = async () => {
   color: #ffa200;
 }
 
-/* 鈦富專用交易類型選擇樣式 */
+/* ATM-B專用交易類型選擇樣式 */
 .tf21pay-fields-container {
   background: #232c40;
   border: 2px solid rgba(255, 255, 255, 0.2);

@@ -272,7 +272,7 @@
 
 <script setup lang="ts">
 import { ref, reactive, onMounted, onUnmounted, watch } from 'vue'
-import { userLogin, sendVerifyCode, userRegister } from '@/lib/frontend_api'
+import { userLogin, sendVerifyCode, userRegister, getSystemSetting } from '@/lib/frontend_api'
 import { useUserStore } from '@/stores/user'
 import { push } from 'notivue'
 
@@ -338,6 +338,43 @@ const registerForm = reactive({
   verificationCode: '',
   agreeTerms: false,
 })
+
+const defaultShareCode = ref('')
+
+const getShareCodeFromSettings = () => {
+  const setting = userStore.systemSettings.find((item) => item.key_name === 'DEFAULT_SHARE_CODE')
+  return setting?.key_value || ''
+}
+
+const fetchDefaultShareCode = async () => {
+  if (defaultShareCode.value) {
+    return defaultShareCode.value
+  }
+
+  const fromStore = getShareCodeFromSettings()
+  if (fromStore) {
+    defaultShareCode.value = fromStore
+    return fromStore
+  }
+
+  try {
+    const response = await getSystemSetting()
+    if (response.status === 0) {
+      userStore.setSystemSettings(response.data)
+      const fromSettings = getShareCodeFromSettings()
+      if (fromSettings) {
+        defaultShareCode.value = fromSettings
+        return fromSettings
+      }
+    } else {
+      console.error('獲取系統設定失敗:', response.desc)
+    }
+  } catch (error) {
+    console.error('獲取系統設定錯誤:', error)
+  }
+
+  return ''
+}
 
 const closeModal = () => {
   emit('close')
@@ -513,11 +550,22 @@ const sendVerificationCode = async () => {
 }
 
 // 從 localStorage 載入分享碼到註冊表單
-const loadShareCodeToForm = () => {
+const loadShareCodeToForm = async () => {
+  if (registerForm.referralCode) {
+    return
+  }
+
   const storedShareCode = localStorage.getItem('share_code')
-  if (storedShareCode && !registerForm.referralCode) {
+  if (storedShareCode) {
     registerForm.referralCode = storedShareCode
     console.log('已自動填入推薦碼:', storedShareCode)
+    return
+  }
+
+  const fallbackShareCode = await fetchDefaultShareCode()
+  if (fallbackShareCode) {
+    registerForm.referralCode = fallbackShareCode
+    console.log('使用預設推薦碼:', fallbackShareCode)
   }
 }
 
@@ -544,7 +592,7 @@ watch(
   activeTab,
   (newTab) => {
     if (newTab === 'register') {
-      loadShareCodeToForm()
+      void loadShareCodeToForm()
     }
   },
   { immediate: true },
@@ -555,7 +603,7 @@ watch(
   () => props.isVisible,
   (isVisible) => {
     if (isVisible && activeTab.value === 'register') {
-      loadShareCodeToForm()
+      void loadShareCodeToForm()
     }
   },
 )

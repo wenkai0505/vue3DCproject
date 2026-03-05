@@ -17,7 +17,6 @@ import 'notivue/animations.css' // Only needed if using built-in animations
 
 import App from './App.vue'
 import router from './router'
-
 // const naive = create({
 //   components: [NMessageProvider, NDialogProvider, NConfigProvider, NLoadingBarProvider],
 // })

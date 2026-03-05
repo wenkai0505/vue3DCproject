@@ -1526,6 +1526,7 @@ export interface GoldLogItem {
   gold: number // 金幣變動量
   before_gold: number // 變動前金幣
   after_gold: number // 變動後金幣
+  note?: string // 備注
   created_at: string // 建立日期
 }
 
