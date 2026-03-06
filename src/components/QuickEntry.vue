@@ -80,6 +80,7 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted, onUnmounted } from 'vue'
 import { useUserStore } from '@/stores/user'
+import { getSystemSetting } from '@/lib/frontend_api'
 import customer from '@/assets/images/quick_customer.png'
 import task from '@/assets/images/quick_task.png'
 import coupon from '@/assets/images/quick_discount.png'
@@ -137,7 +138,28 @@ const quickActions = [
   },
 ]
 
-const handleQuickAction = (type: string) => {
+const systemSettingsLoading = ref(false)
+
+const ensureSystemSettingsLoaded = async () => {
+  if (systemSettingsLoading.value) return
+  if (userStore.systemSettings.length > 0) return
+
+  systemSettingsLoading.value = true
+  try {
+    const response = await getSystemSetting()
+    if (response.status === 0) {
+      userStore.setSystemSettings(response.data)
+    } else {
+      console.error('獲取系統設定失敗:', response.desc)
+    }
+  } catch (error) {
+    console.error('獲取系統設定失敗:', error)
+  } finally {
+    systemSettingsLoading.value = false
+  }
+}
+
+const handleQuickAction = async (type: string) => {
   // 如果正在拖拽，不觸發點擊事件
   if (isDragging.value) {
     return
@@ -147,7 +169,8 @@ const handleQuickAction = (type: string) => {
   // 這裡可以根據不同的 type 執行不同的操作
   switch (type) {
     case 'customer':
-      // 顯示客服選擇彈窗
+      // 進入客服之前先確保有載入系統設定
+      await ensureSystemSettingsLoaded()
       showCustomerModal.value = true
       break
     case 'task':
