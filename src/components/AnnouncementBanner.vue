@@ -1,6 +1,6 @@
 <template>
   <div
-    class="announcement max-w-100%] w-full mx-auto h-[42px] md:h-[40px] bg-white flex items-center justify-center border-2 border-[#FFDE9A] ml-4 md:ml-auto">
+    class="announcement max-w-100%] w-full mx-auto h-[42px] md:h-[40px] bg-white flex items-center justify-center border-2 border-[#FFDE9A] md:ml-auto">
     <div class="max-w-[100%] w-full mx-auto flex items-center justify-center px-4 relative">
 
       <img src="@/assets/images/announce_icon.png" alt="announce_icon"

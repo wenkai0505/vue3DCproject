@@ -169,7 +169,7 @@ const navItems = [
   },
   {
     name: '首頁',
-    icon: new URL('@/assets/images/nav_icon_logo.png', import.meta.url).href,
+    icon: new URL('@/assets/images/logo.png', import.meta.url).href,
     path: '/',
     requiresAuth: false,
     class: 'home-btn',
