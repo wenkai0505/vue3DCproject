@@ -160,8 +160,8 @@ const haneleCloseCouponsModel = () => {
   width: 100%;
   height: 29vw;
   max-width: 1920px;
-  // height: auto;
-  background: #fff;
+  height: auto;
+  // background: red;
 
 }
 
