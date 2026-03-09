@@ -227,6 +227,7 @@ const haneleCloseCouponsModel = () => {
     height: 35vw;
     width: 100%;
     overflow: hidden;
+    border-bottom: 8px solid rgb(253, 237, 199)
   }
 
   .carousel-slide .banner-img,
